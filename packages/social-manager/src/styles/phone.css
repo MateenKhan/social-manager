@@ -1,0 +1,282 @@
+/*
+ * The layout on a phone. The screen measures the box it was given and marks
+ * itself; the width of the browser window is never asked.
+ */
+.sm-root[data-sm-layout='phone'] .sm-app {
+  display: block;
+}
+.sm-root[data-sm-layout='phone'] .sm-rail {
+  display: none;
+}
+.sm-root[data-sm-layout='phone'] .sm-main {
+  height: 100%;
+}
+.sm-root[data-sm-layout='phone'] .sm-body {
+  padding-bottom: calc(86px + var(--sm-safe-bottom));
+}
+.sm-root[data-sm-layout='phone'] .sm-app.is-bare .sm-body {
+  padding-bottom: var(--sm-safe-bottom);
+}
+.sm-root[data-sm-layout='phone'] .sm-bar {
+  padding: 0 max(14px, var(--sm-safe-right)) 0 max(14px, var(--sm-safe-left));
+  gap: 6px;
+  padding-top: var(--sm-safe-top);
+  height: calc(var(--sm-bar) + var(--sm-safe-top));
+}
+.sm-root[data-sm-layout='phone'] .sm-wide {
+  display: none !important;
+}
+.sm-root[data-sm-layout='phone'] .sm-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 60px 1fr 1fr;
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--sm-bg);
+  border-top: 1px solid var(--sm-line);
+  z-index: 10;
+  padding: 4px max(6px, var(--sm-safe-right)) calc(4px + var(--sm-safe-bottom)) max(6px, var(--sm-safe-left));
+  transition: transform 0.2s, visibility 0.2s;
+}
+.sm-root[data-sm-layout='phone'] .sm-tabs.is-off {
+  transform: translateY(105%);
+  visibility: hidden;
+}
+.sm-root[data-sm-layout='phone'] .sm-tabs button {
+  height: 48px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  font-size: var(--sm-font-small);
+  font-weight: 550;
+  color: var(--sm-soft);
+}
+.sm-root[data-sm-layout='phone'] .sm-tabs button[aria-current='page'] {
+  color: var(--sm-act);
+}
+.sm-root[data-sm-layout='phone'] .sm-tabs .sm-icon {
+  width: 20px;
+  height: 20px;
+}
+.sm-root[data-sm-layout='phone'] .sm-tabs .sm-tabs-new {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--sm-act);
+  color: var(--sm-on-act);
+  margin: 1px auto;
+}
+.sm-root[data-sm-layout='phone'] .sm-toast {
+  bottom: calc(84px + var(--sm-safe-bottom));
+}
+.sm-root[data-sm-layout='phone'] .sm-plan {
+  display: block;
+  height: auto;
+}
+.sm-root[data-sm-layout='phone'] .sm-tray {
+  background: none;
+  border: 0;
+  padding: 4px 14px 18px;
+  gap: 8px;
+}
+.sm-root[data-sm-layout='phone'] .sm-tray-title {
+  width: auto;
+  padding-right: 6px;
+}
+.sm-root[data-sm-layout='phone'] .sm-pane {
+  z-index: 20;
+  border: 0;
+  width: 100%;
+  padding-top: var(--sm-safe-top);
+}
+.sm-root[data-sm-layout='phone'] .sm-pane.is-composer > footer {
+  flex-wrap: wrap;
+  padding-block: 8px calc(8px + var(--sm-safe-bottom));
+}
+.sm-root[data-sm-layout='phone'] .sm-pane.is-composer > footer .sm-field {
+  flex: 1 0 100%;
+  max-width: none;
+}
+.sm-root[data-sm-layout='phone'] .sm-pane > footer .sm-field {
+  height: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-pane > footer .sm-btn {
+  height: 44px;
+  flex: 1;
+}
+.sm-root[data-sm-layout='phone'] .sm-pane-two {
+  display: block;
+  overflow: auto;
+}
+.sm-root[data-sm-layout='phone'] .sm-pane-two > div {
+  overflow: visible;
+}
+.sm-root[data-sm-layout='phone'] .sm-pane-two > .sm-pane-view {
+  border: 0;
+  border-top: 1px solid var(--sm-line);
+}
+
+/* Everything a finger presses is at least 44 px high. */
+.sm-root[data-sm-layout='phone'] .sm-btn {
+  height: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-btn.is-icon {
+  width: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-seg button,
+.sm-root[data-sm-layout='phone'] .sm-kinds button,
+.sm-root[data-sm-layout='phone'] .sm-presets button,
+.sm-root[data-sm-layout='phone'] .sm-days button {
+  height: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-presets button {
+  border-radius: 22px;
+  padding: 0 14px;
+}
+.sm-root[data-sm-layout='phone'] .sm-field,
+.sm-root[data-sm-layout='phone'] .sm-search {
+  height: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-pick {
+  gap: 14px;
+}
+.sm-root[data-sm-layout='phone'] .sm-pick button .sm-avatar,
+.sm-root[data-sm-layout='phone'] .sm-pick-skel {
+  width: 44px;
+  height: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-sees button {
+  padding: 8px;
+}
+.sm-root[data-sm-layout='phone'] .sm-switch {
+  width: 44px;
+  height: 26px;
+  border-radius: 13px;
+}
+.sm-root[data-sm-layout='phone'] .sm-switch::after {
+  width: 22px;
+  height: 22px;
+}
+.sm-root[data-sm-layout='phone'] .sm-switch[aria-checked='true']::after {
+  transform: translateX(18px);
+}
+/* The switch looks 26 px high; the part that takes the press is 44. */
+.sm-root[data-sm-layout='phone'] .sm-switch::before,
+.sm-root[data-sm-layout='phone'] .sm-att-off::before {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+.sm-root[data-sm-layout='phone'] .sm-att-off::before {
+  inset: -10px;
+}
+.sm-root[data-sm-layout='phone'] .sm-toast button {
+  min-height: 44px;
+  margin-block: -10px;
+  padding-inline: 6px;
+}
+.sm-root[data-sm-layout='phone'] .sm-queue .sm-btn {
+  height: 44px;
+  width: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-draft {
+  height: 58px;
+}
+/* 16 px keeps a phone from zooming in when a field is pressed. */
+.sm-root[data-sm-layout='phone'] :is(.sm-search input, .sm-editor textarea, .sm-editor-line, .sm-field) {
+  font-size: 16px;
+}
+
+/* Tables turn into cards. */
+.sm-root[data-sm-layout='phone'] .sm-table,
+.sm-root[data-sm-layout='phone'] .sm-table tbody {
+  display: block;
+}
+.sm-root[data-sm-layout='phone'] .sm-table thead {
+  display: none;
+}
+.sm-root[data-sm-layout='phone'] .sm-table tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--sm-fine);
+  gap: 6px 10px;
+  align-items: center;
+  contain-intrinsic-size: auto 96px;
+}
+.sm-root[data-sm-layout='phone'] .sm-table td {
+  height: auto;
+  border: 0;
+  padding: 0;
+  display: block;
+}
+.sm-root[data-sm-layout='phone'] .sm-table td:first-child {
+  grid-column: 1 / -1;
+}
+.sm-root[data-sm-layout='phone'] .sm-table.is-accounts td:first-child {
+  grid-column: 1;
+}
+.sm-root[data-sm-layout='phone'] .sm-table td.is-extra {
+  display: none;
+}
+.sm-root[data-sm-layout='phone'] .sm-cell :is(h3, strong) {
+  -webkit-line-clamp: 2;
+}
+.sm-root[data-sm-layout='phone'] .sm-cell > .sm-pic,
+.sm-root[data-sm-layout='phone'] .sm-cell-text {
+  width: 46px;
+  height: 52px;
+}
+.sm-root[data-sm-layout='phone'] .sm-tools {
+  padding: 8px 14px;
+}
+.sm-root[data-sm-layout='phone'] .sm-nums {
+  gap: 22px;
+}
+.sm-root[data-sm-layout='phone'] .sm-tiles.is-squares {
+  gap: 3px;
+}
+.sm-root[data-sm-layout='phone'] .sm-search {
+  width: auto;
+  flex: 1 1 140px;
+  max-width: 220px;
+}
+.sm-root[data-sm-layout='phone'] .sm-steps .sm-btn {
+  height: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-why {
+  padding-left: 0;
+}
+.sm-root[data-sm-layout='phone'] .sm-bell-count {
+  top: -1px;
+  right: -1px;
+}
+.sm-root[data-sm-layout='phone'] .sm-sk .sm-logo {
+  width: 44px;
+  height: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-tries button {
+  min-height: 44px;
+  padding: 0 8px;
+}
+.sm-root[data-sm-layout='phone'] .sm-kinds {
+  padding: 0;
+}
+.sm-root[data-sm-layout='phone'] .sm-kinds button {
+  padding: 0 6px;
+  gap: 5px;
+}
+.sm-root[data-sm-layout='phone'] .sm-editor-line {
+  height: 44px;
+}
+.sm-root[data-sm-layout='phone'] .sm-tools {
+  flex-wrap: wrap;
+}
+.sm-root[data-sm-layout='phone'] .sm-tools select.sm-field {
+  flex: 1 1 150px;
+}
+.sm-root[data-sm-layout='phone'] .sm-row > a.sm-state {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}

@@ -1,0 +1,66 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #fff;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #14161a;
+  }
+}
+.demo {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.demo-manager {
+  flex: 1;
+  min-height: 0;
+}
+.demo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #454a52;
+  background: #f1efe9;
+  border-bottom: 1px solid #dcd8cf;
+}
+.demo-strip[data-theme='dark'] {
+  color: #c5c9d0;
+  background: #1c1f24;
+  border-color: #30343b;
+}
+.demo-strip b {
+  font-weight: 600;
+}
+.demo-strip label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.demo-strip select,
+.demo-strip button {
+  font: inherit;
+  color: inherit;
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+}
+.demo-strip option {
+  color: #111;
+}
+.demo-told {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+}

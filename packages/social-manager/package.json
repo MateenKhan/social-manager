@@ -1,0 +1,96 @@
+{
+  "name": "@jugaaadi/social-manager",
+  "version": "0.1.0",
+  "description": "React screens for planning and posting to social networks: a week board, a composer with previews, schedules, a posts table and account pages. Bring your own server.",
+  "license": "MIT",
+  "author": "jugaaadi",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MateenKhan/social-manager.git",
+    "directory": "packages/social-manager"
+  },
+  "bugs": {
+    "url": "https://github.com/MateenKhan/social-manager/issues"
+  },
+  "homepage": "https://github.com/MateenKhan/social-manager#readme",
+  "keywords": [
+    "social media",
+    "social media scheduler",
+    "post scheduler",
+    "content calendar",
+    "composer",
+    "react",
+    "react component",
+    "instagram",
+    "youtube",
+    "tiktok",
+    "linkedin",
+    "pinterest"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./composer": {
+      "types": "./dist/types/composer.d.ts",
+      "import": "./dist/composer.js"
+    },
+    "./preview": {
+      "types": "./dist/types/preview.d.ts",
+      "import": "./dist/preview.js"
+    },
+    "./client": {
+      "types": "./dist/types/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./logic": {
+      "types": "./dist/types/logic.d.ts",
+      "import": "./dist/logic.js"
+    },
+    "./styles.css": "./dist/social-manager.css",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/types/index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "pdfjs-dist": ">=4",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "pdfjs-dist": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

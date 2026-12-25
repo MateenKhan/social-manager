@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to `@jugaaadi/social-manager` are written here. The
+project follows [semantic versioning](https://semver.org). While the version
+starts with 0, a minor version may change the client interface.
+
+## 0.1.0
+
+The first release.
+
+### Screens
+
+- `SocialManager`: the whole manager with a side rail on a desktop and
+  bottom tabs on a phone.
+- `WeekBoard`: a week of posts by hour. Posts can be dragged, moved with the
+  keyboard, or moved by a date field. Free times of schedules can be filled.
+  A tray of drafts.
+- `Composer`: accounts, photo, video, document or text, a title and a link
+  where the network uses them, the choices each network asks for, a live
+  count of the room left, and a preview as each network draws the post.
+  Post now, add to the plan, or repeat on chosen days.
+- `Schedules`: named schedules with days and times, pause, edit, delete and
+  the order of their posts.
+- `PostsTable`: every post with its state, search, filters and long lists
+  that stay smooth.
+- `AccountsView` and `AccountPage`: connect and disconnect accounts, and a
+  page for each account laid out as its network lays it out.
+- `Activity`: what went out, what is being tried again and what needs a
+  look, with the steps to take for each problem.
+- `NetworkPreview` and `NetworkLogo` for use by themselves.
+
+### For the host
+
+- One typed `SocialClient` interface. Optional methods are optional: a
+  control is shown only when its method exists.
+- `createFetchClient` for servers that speak the plain HTTP form.
+- Entry points to load only the composer, the preview, the client or the
+  logic.
+- Every colour, radius, size and shadow as a `--sm-*` CSS variable, in light
+  and dark. All visible words in one object that can be replaced.
+- `onError` hears every error. Each page and panel has its own guard.
+
+### Behaviour
+
+- One request id per draft, so a double press or a retry never posts twice.
+- A post that may already be up is never sent again without the person
+  choosing it.
+- Loading shapes in the place of what comes, a 10 second limit on every
+  call, and states for slow, failed and offline with a retry.
+- An unfinished post survives a reload and a lost connection. More than one
+  is kept, so a post started another way never takes the place of one that
+  was not finished. They are kept per browser, so a host with sign-in
+  passes a `storageKey` that holds the person's own id.
+- After Post now the screen says the post is being sent. Only its state and
+  Activity say it is posted. Signing in again makes an account ready and
+  sends nothing: a post that did not go out then offers Send again.
+- A delete waits for Undo and still arrives when the page is closed in that
+  time. Undo after planning a draft brings the draft back.
+- After an answer that came too late, the list is read again.
+- A repeat starts at its next time, and the composer says which that is. A
+  later free time of a schedule is sent as the time of the post.
+- Text from people and networks is drawn as text only. Links only when they
+  start with `https://`.
+- Keyboard use throughout, focus kept inside open panels, names for screen
+  readers, 44 px touch targets on a phone, reduced motion.

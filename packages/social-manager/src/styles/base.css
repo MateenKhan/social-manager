@@ -1,0 +1,514 @@
+/* Everything is written under .sm-root, so nothing here reaches the host's page. */
+.sm-root {
+  position: relative;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  contain: layout style;
+  background: var(--sm-bg);
+  color: var(--sm-ink);
+  font-family: var(--sm-font);
+  font-size: var(--sm-font-size);
+  line-height: var(--sm-line-height);
+  text-align: start;
+  -webkit-text-size-adjust: 100%;
+}
+.sm-root *,
+.sm-root *::before,
+.sm-root *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.sm-root :where(h1, h2, h3, p, ul, ol, figure) {
+  margin: 0;
+  padding: 0;
+}
+.sm-root :where(ul, ol) {
+  list-style: none;
+}
+.sm-root :where(h1) {
+  font-size: var(--sm-font-title);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-root :where(h2) {
+  font-size: var(--sm-font-size);
+  font-weight: 650;
+}
+.sm-root :where(h3) {
+  font-size: var(--sm-font-size);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sm-root :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.sm-root :where(button) {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+  border-radius: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.sm-root :where(a) {
+  color: inherit;
+}
+.sm-root :where(::placeholder) {
+  color: var(--sm-soft);
+  opacity: 1;
+}
+.sm-root :focus-visible {
+  outline: 2px solid var(--sm-act);
+  outline-offset: 2px;
+}
+.sm-small {
+  font-size: var(--sm-font-small);
+  color: var(--sm-soft);
+}
+.sm-num {
+  font-variant-numeric: tabular-nums;
+}
+.sm-spacer {
+  flex: 1;
+}
+.sm-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sm-icon {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* A picture shimmers until it has loaded, then fades in. */
+.sm-pic {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  color: transparent;
+  background: linear-gradient(100deg, var(--sm-hold) 32%, var(--sm-shine) 50%, var(--sm-hold) 68%) 0 0 / 300% 100%;
+  animation: sm-shine 1.3s linear infinite;
+}
+.sm-pic.is-ok {
+  background: var(--sm-hold);
+  animation: sm-come 0.2s;
+}
+.sm-pic.is-seen {
+  background: var(--sm-hold);
+  animation: none;
+}
+.sm-pic.is-missing {
+  animation: none;
+  background: var(--sm-hold);
+}
+.sm-skel {
+  display: block;
+  border-radius: var(--sm-radius-xs);
+  background: linear-gradient(100deg, var(--sm-hold) 32%, var(--sm-shine) 50%, var(--sm-hold) 68%) 0 0 / 300% 100%;
+  animation: sm-shine 1.3s linear infinite;
+}
+.sm-skel.is-line {
+  height: 12px;
+  margin: 4px 0;
+}
+@keyframes sm-shine {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+@keyframes sm-come {
+  from {
+    opacity: 0.2;
+  }
+}
+@keyframes sm-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes sm-slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.sm-spin {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  animation: sm-turn 0.8s linear infinite;
+  flex: none;
+}
+
+.sm-logo {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--sm-radius-tile);
+  flex: none;
+  background: var(--sm-tile, var(--sm-network-other));
+  color: var(--sm-on-tile);
+  box-shadow: 0 0 0 1px var(--sm-tile-ring, transparent);
+}
+.sm-logo:not(.is-dark-tile) {
+  box-shadow: none;
+}
+.sm-logo > svg {
+  width: 62%;
+  height: 62%;
+  overflow: visible;
+  fill: currentColor;
+}
+.sm-logo.is-m {
+  width: 28px;
+  height: 28px;
+}
+.sm-logo.is-g {
+  width: 36px;
+  height: 36px;
+}
+.sm-logo-letter {
+  font-size: 0.6em;
+  font-weight: 700;
+  line-height: 1;
+}
+.sm-logo .sm-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 52%;
+  height: 52%;
+  border-radius: 30%;
+  background: var(--sm-on-tile);
+  color: var(--sm-linkedin);
+  display: grid;
+  place-items: center;
+}
+.sm-logo .sm-badge svg {
+  width: 84%;
+  height: 84%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sm-logos {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.sm-avatar {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+.sm-avatar-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--sm-sel);
+  color: var(--sm-act);
+  font-weight: 650;
+  font-size: 0.8em;
+  line-height: 1;
+}
+.sm-avatar-face .sm-pic {
+  height: 100%;
+}
+.sm-avatar .sm-logo {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  width: 16px;
+  height: 16px;
+  box-shadow: 0 0 0 2px var(--sm-bg);
+}
+.sm-avatar .sm-badge {
+  display: none;
+}
+.sm-avatar.is-big {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+}
+.sm-avatar.is-big .sm-logo {
+  width: 24px;
+  height: 24px;
+  right: -3px;
+  bottom: -1px;
+}
+
+.sm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--sm-control);
+  padding: 0 11px;
+  border-radius: var(--sm-radius-s);
+  border: 1px solid var(--sm-line);
+  font-weight: 550;
+  white-space: nowrap;
+  background: var(--sm-bg);
+  text-decoration: none;
+  flex: none;
+}
+.sm-btn:hover {
+  background: var(--sm-hover);
+}
+.sm-btn.is-primary {
+  background: var(--sm-act);
+  border-color: var(--sm-act);
+  color: var(--sm-on-act);
+}
+.sm-btn.is-primary:hover {
+  filter: brightness(1.08);
+}
+.sm-btn.is-icon {
+  width: var(--sm-control);
+  padding: 0;
+}
+.sm-btn.is-quiet {
+  border-color: transparent;
+  background: none;
+}
+.sm-btn.is-quiet:hover {
+  background: var(--sm-hover);
+}
+.sm-btn:disabled,
+.sm-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.sm-btn.is-grow {
+  flex: 1;
+}
+
+.sm-seg {
+  display: inline-flex;
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-radius-s);
+  overflow: hidden;
+  flex: none;
+}
+.sm-seg button {
+  height: 30px;
+  padding: 0 11px;
+  font-weight: 550;
+  color: var(--sm-soft);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.sm-seg button + button {
+  border-left: 1px solid var(--sm-line);
+}
+.sm-seg [aria-pressed='true'] {
+  background: var(--sm-sel);
+  color: var(--sm-act);
+}
+.sm-seg [aria-pressed='true'] .sm-small {
+  color: inherit;
+}
+.sm-seg :focus-visible {
+  outline-offset: -2px;
+}
+
+.sm-field {
+  height: var(--sm-control);
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-radius-s);
+  background: var(--sm-bg);
+  padding: 0 8px;
+  font-size: var(--sm-font-size);
+  max-width: 100%;
+}
+.sm-field.is-needed {
+  border-color: var(--sm-now);
+}
+.sm-field.is-wide {
+  width: 100%;
+}
+
+.sm-switch {
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--sm-hold);
+  position: relative;
+  flex: none;
+}
+.sm-switch::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: transform 0.15s;
+}
+.sm-switch[aria-checked='true'] {
+  background: var(--sm-act);
+}
+.sm-switch[aria-checked='true']::after {
+  transform: translateX(14px);
+}
+.sm-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sm-state {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: var(--sm-font-small);
+  font-weight: 550;
+  white-space: nowrap;
+  color: var(--sm-soft);
+}
+.sm-state .sm-icon {
+  width: 15px;
+  height: 15px;
+}
+.sm-state.is-ok {
+  color: var(--sm-act);
+}
+.sm-state.is-bad {
+  color: var(--sm-warn);
+}
+
+.sm-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--sm-rail);
+  border-radius: var(--sm-radius-l);
+  padding: 11px 13px;
+  margin-bottom: 16px;
+  max-width: 640px;
+}
+.sm-note.is-center {
+  align-items: center;
+}
+.sm-note > div {
+  flex: 1;
+}
+.sm-note > .sm-icon {
+  margin-top: 1px;
+}
+
+/* Slow, failed and offline all look the same: a sentence and a way to try again. */
+.sm-wait {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  color: var(--sm-soft);
+  font-size: var(--sm-font-small);
+}
+.sm-wait.is-over {
+  position: absolute;
+  left: 50%;
+  top: 96px;
+  transform: translateX(-50%);
+  z-index: 6;
+  background: var(--sm-bg);
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-radius-l);
+  box-shadow: var(--sm-shadow);
+  color: var(--sm-ink);
+  max-width: calc(100% - 32px);
+}
+
+.sm-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24px + var(--sm-safe-bottom));
+  transform: translateX(-50%);
+  background: var(--sm-ink);
+  color: var(--sm-bg);
+  border-radius: var(--sm-radius-l);
+  padding: 10px 14px;
+  font-weight: 550;
+  z-index: 60;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: calc(100% - 32px);
+  box-shadow: var(--sm-shadow);
+}
+.sm-toast button {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  flex: none;
+  min-height: 24px;
+}
+.sm-toast :focus-visible {
+  outline-color: var(--sm-bg);
+}
+.sm-live:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-root *,
+  .sm-root *::before,
+  .sm-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* A spinner is the only sign that something is still happening, so it keeps turning, slowly. */
+  .sm-root .sm-spin,
+  .sm-root .sm-media.is-busy .sm-play button::after {
+    animation: sm-turn 3s linear infinite !important;
+  }
+}
+/* For screen readers only. */
+.sm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

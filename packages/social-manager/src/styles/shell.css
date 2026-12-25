@@ -1,0 +1,249 @@
+.sm-app {
+  display: grid;
+  grid-template-columns: var(--sm-rail-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100%;
+}
+.sm-app.is-bare {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sm-rail {
+  background: var(--sm-rail);
+  border-right: 1px solid var(--sm-line);
+  padding: 12px 10px;
+  padding-left: max(10px, var(--sm-safe-left));
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: auto;
+}
+.sm-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 6px 14px;
+}
+.sm-who b {
+  display: block;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.sm-who .sm-avatar {
+  width: 28px;
+  height: 28px;
+}
+.sm-rail button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--sm-radius-s);
+  font-weight: 500;
+  color: var(--sm-soft);
+  flex: none;
+  position: relative;
+}
+.sm-rail button:hover {
+  background: var(--sm-hover);
+}
+.sm-rail button[aria-current='page'] {
+  background: var(--sm-hover);
+  color: var(--sm-ink);
+  font-weight: 600;
+}
+.sm-rail-count {
+  margin-left: auto;
+  font-size: var(--sm-font-small);
+}
+.sm-rail h2 {
+  padding: 18px 8px 6px;
+  font-size: var(--sm-font-small);
+  color: var(--sm-soft);
+  font-weight: 550;
+}
+.sm-rail .sm-rail-account {
+  color: var(--sm-ink);
+  height: 36px;
+}
+.sm-rail-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sm-now);
+  margin-left: auto;
+  flex: none;
+}
+.sm-stage {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+}
+.sm-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
+}
+.sm-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--sm-bar);
+  padding: 0 16px;
+  padding-right: max(16px, var(--sm-safe-right));
+  border-bottom: 1px solid var(--sm-line);
+}
+.sm-body {
+  overflow: auto;
+  position: relative;
+  overscroll-behavior: contain;
+}
+.sm-tabs {
+  display: none;
+}
+.sm-tools {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  overflow-x: auto;
+  align-items: center;
+}
+.sm-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-radius-s);
+  height: var(--sm-control);
+  padding: 0 9px;
+  color: var(--sm-soft);
+  width: 190px;
+}
+.sm-search:focus-within {
+  border-color: var(--sm-act);
+}
+.sm-search input {
+  border: 0;
+  background: none;
+  outline: 0;
+  width: 100%;
+  color: var(--sm-ink);
+  padding: 0;
+}
+.sm-pad {
+  padding: 18px 16px 40px;
+  max-width: 1120px;
+}
+.sm-pad.is-top {
+  padding-bottom: 18px;
+}
+.sm-foot {
+  font-size: var(--sm-font-small);
+  color: var(--sm-soft);
+  padding-top: 18px;
+}
+
+/* A side panel: the post, the schedules or the composer. */
+.sm-pane {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(var(--sm-pane-width, 340px), 100%);
+  background: var(--sm-bg);
+  border-left: 1px solid var(--sm-line);
+  box-shadow: var(--sm-shadow);
+  z-index: 12;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  animation: sm-slide 0.18s ease-out;
+}
+.sm-pane.is-composer {
+  --sm-pane-width: 860px;
+}
+.sm-pane.is-schedules {
+  --sm-pane-width: 420px;
+}
+.sm-pane > header,
+.sm-pane > footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  min-height: var(--sm-bar);
+  border-bottom: 1px solid var(--sm-line);
+}
+.sm-pane > footer {
+  border: 0;
+  border-top: 1px solid var(--sm-line);
+  min-height: 58px;
+  padding-bottom: var(--sm-safe-bottom);
+}
+.sm-pane-in {
+  overflow: auto;
+  padding: 14px;
+  overscroll-behavior: contain;
+}
+.sm-pane-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  overflow: hidden;
+}
+.sm-pane-two > div {
+  overflow: auto;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+.sm-pane-two > .sm-pane-view {
+  background: var(--sm-rail);
+  border-left: 1px solid var(--sm-line);
+}
+/* The composer opened by itself, over a page that is not the manager. */
+.sm-root.is-overlay {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  z-index: var(--sm-overlay-z, 1000);
+  background: rgb(0 0 0 / 0.32);
+}
+
+.sm-root[data-sm-layout='narrow'] .sm-app:not(.is-bare) {
+  grid-template-columns: 54px minmax(0, 1fr);
+}
+.sm-root[data-sm-layout='narrow'] .sm-rail {
+  align-items: center;
+  padding-inline: 6px;
+}
+.sm-root[data-sm-layout='narrow'] :is(.sm-rail-text, .sm-rail-count, .sm-rail h2, .sm-who div) {
+  display: none;
+}
+.sm-root[data-sm-layout='narrow'] .sm-rail button {
+  width: 38px;
+  justify-content: center;
+  padding: 0;
+}
+.sm-root[data-sm-layout='narrow'] .sm-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  margin: 0;
+}
+.sm-root[data-sm-layout='narrow'] .sm-pane.is-composer {
+  --sm-pane-width: 720px;
+}
+.sm-root[data-sm-layout='narrow'] .sm-pane-two {
+  grid-template-columns: minmax(0, 1fr) 290px;
+}
+.sm-overlay-back {
+  position: absolute;
+  inset: 0;
+}

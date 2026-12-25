@@ -1,0 +1,131 @@
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SocialManager } from '../../src/ui/SocialManager';
+import { localZone } from '../../src/logic/time';
+import { account, fakeClient, schedule } from '../fake';
+
+const NOW = new Date(2026, 5, 10, 12, 0);
+const now = () => NOW;
+// LinkedIn takes words alone, so a post can be written without a file.
+const client = (more = {}) => fakeClient({ accounts: [account('li', 'linkedin', 'Sample Person')], ...more });
+
+async function composer(use: object, storageKey: string | null = null) {
+  const view = render(<SocialManager client={use as never} now={now} locale="en-GB" layout="wide" storageKey={storageKey} navigate={vi.fn()} />);
+  await act(async () => undefined);
+  fireEvent.click(screen.getAllByRole('button', { name: 'New post' })[0] as HTMLElement);
+  // The composer is fetched when it is first opened.
+  const words = (await screen.findByPlaceholderText('Write something')) as HTMLTextAreaElement;
+  await act(async () => undefined);
+  return { view, pane: words.closest('[role="dialog"]') as HTMLElement, words };
+}
+
+beforeEach(() => window.localStorage.clear());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('the composer inside the manager', () => {
+  it('sends a post once, however often the button is pressed', async () => {
+    const use = client();
+    let finish: () => void = () => undefined;
+    const sent: unknown[] = [];
+    use.createPost.mockImplementation(async (input: { requestId: string }) => {
+      sent.push(input.requestId);
+      await new Promise<void>((resolve) => (finish = resolve));
+      return { post: { id: 'p1', text: 'Hello', title: null, link: null, files: [], targets: [], publishAt: null, scheduleId: null, createdAt: NOW.toISOString(), results: null }, repeated: false };
+    });
+    const { pane, words } = await composer(use);
+    fireEvent.change(words, { target: { value: 'Hello' } });
+    const send = within(pane).getByRole('button', { name: 'Post now' });
+    fireEvent.click(send);
+    fireEvent.click(send);
+    fireEvent.click(send);
+    await act(async () => undefined);
+    expect(sent).toHaveLength(1);
+    await act(async () => finish());
+    expect(use.createPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps what was typed through a reload, and forgets it once it is sent', async () => {
+    const first = await composer(client(), 'kept');
+    fireEvent.change(first.words, { target: { value: 'Typed before the reload' } });
+    first.view.unmount();
+    const use = client();
+    const second = await composer(use, 'kept');
+    expect(second.words.value).toBe('Typed before the reload');
+    fireEvent.click(within(second.pane).getByRole('button', { name: 'Post now' }));
+    await act(async () => undefined);
+    expect(use.createPost).toHaveBeenCalledTimes(1);
+    second.view.unmount();
+    const third = await composer(client(), 'kept');
+    expect(third.words.value).toBe('');
+  });
+
+  it('does not keep an empty draft, and says why', async () => {
+    const use = client();
+    const { pane } = await composer(use);
+    fireEvent.click(within(pane).getByRole('button', { name: 'Save draft' }));
+    await act(async () => undefined);
+    expect(use.saveDraft).not.toHaveBeenCalled();
+    expect(screen.getByText('Write something or add a file first. An empty draft is not kept.')).toBeTruthy();
+  });
+
+  it('deletes a saved draft from where it is edited, with a way back', async () => {
+    const draft = { id: 'd1', text: 'A draft to drop', title: '', link: '', files: [], accountIds: ['li'], updatedAt: NOW.toISOString() };
+    const use = client({ drafts: [draft] });
+    render(<SocialManager client={use as never} now={now} locale="en-GB" layout="wide" storageKey={null} navigate={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: /A draft to drop/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete draft' }));
+    expect(screen.queryByRole('dialog', { name: 'New post' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /A draft to drop/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(screen.getByRole('button', { name: /A draft to drop/ })).toBeTruthy();
+    expect(use.removeDraft).not.toHaveBeenCalled();
+  });
+
+  it('asks only for a time while a repeat is chosen, and says when the first one goes out', async () => {
+    const { pane, words } = await composer(client());
+    fireEvent.change(words, { target: { value: 'Hello' } });
+    fireEvent.change(within(pane).getByLabelText('Day and time'), { target: { value: '2026-07-10T10:00' } });
+    fireEvent.click(within(pane).getByRole('button', { name: 'Every day' }));
+    // The 10th of July would be ignored by a repeat, so it is not shown as if it counted.
+    expect(within(pane).queryByLabelText('Day and time')).toBeNull();
+    const time = within(pane).getByLabelText('Time') as HTMLInputElement;
+    expect(time.value).toBe('10:00');
+    expect(within(pane).getByText('First one: Tomorrow, 10:00')).toBeTruthy();
+    expect(within(pane).queryByRole('button', { name: 'Post now' })).toBeNull();
+    fireEvent.change(time, { target: { value: '13:30' } });
+    expect(within(pane).getByText('First one: Today, 13:30')).toBeTruthy();
+    fireEvent.click(within(pane).getByRole('button', { name: 'Twice a day' }));
+    expect(within(pane).queryByLabelText('Time')).toBeNull();
+    expect(within(pane).getByText('First one: Today, 18:00')).toBeTruthy();
+    fireEvent.click(within(pane).getByRole('button', { name: 'Once' }));
+    expect((within(pane).getByLabelText('Day and time') as HTMLInputElement).value).toBe('2026-07-10T13:30');
+    expect(within(pane).getByRole('button', { name: 'Post now' })).toBeTruthy();
+  });
+
+  it('sends a later free time of a schedule as the time of the post, and only the first one as a place in the schedule', async () => {
+    // Thursdays and Fridays at ten; now is Wednesday noon. Both boxes are on the board.
+    const line = schedule('s1', { name: 'Mornings', days: [4, 5], times: ['10:00'], timeZone: localZone(), accountIds: ['li'] });
+    const sendFrom = async (box: number) => {
+      const use = client({ schedules: [line] });
+      const view = render(<SocialManager client={use as never} now={now} locale="en-GB" layout="wide" storageKey={null} navigate={vi.fn()} />);
+      const boxes = await screen.findAllByRole('button', { name: '10:00 Mornings, free: add a post' });
+      expect(boxes).toHaveLength(2);
+      fireEvent.click(boxes[box] as HTMLElement);
+      const words = await screen.findByPlaceholderText('Write something');
+      fireEvent.change(words, { target: { value: 'Hello' } });
+      fireEvent.click(within(words.closest('[role="dialog"]') as HTMLElement).getByRole('button', { name: 'Add to plan' }));
+      await act(async () => undefined);
+      view.unmount();
+      return use.createPost.mock.calls[0]?.[0] as { publishAt?: string; scheduleId?: string };
+    };
+    const first = await sendFrom(0);
+    expect(first.scheduleId).toBe('s1');
+    expect(first).not.toHaveProperty('publishAt');
+    const later = await sendFrom(1);
+    expect(later.publishAt).toBe(new Date(2026, 5, 12, 10, 0).toISOString());
+    expect(later).not.toHaveProperty('scheduleId');
+  });
+});

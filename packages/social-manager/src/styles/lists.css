@@ -1,0 +1,538 @@
+.sm-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+.sm-table th {
+  position: sticky;
+  top: 0;
+  background: var(--sm-bg);
+  z-index: 2;
+  text-align: left;
+  font-size: var(--sm-font-small);
+  font-weight: 550;
+  color: var(--sm-soft);
+  height: 36px;
+  border-bottom: 1px solid var(--sm-line);
+  white-space: nowrap;
+}
+.sm-table td {
+  height: 54px;
+  border-bottom: 1px solid var(--sm-fine);
+}
+.sm-table th,
+.sm-table td {
+  padding: 0 12px;
+}
+.sm-table th:first-child,
+.sm-table td:first-child {
+  padding-left: 16px;
+}
+.sm-table .is-right {
+  text-align: right;
+}
+.sm-table .is-nowrap {
+  white-space: nowrap;
+}
+.sm-table tbody tr.is-link {
+  cursor: pointer;
+}
+.sm-table tbody tr.is-link:hover {
+  background: var(--sm-hover);
+}
+.sm-table tbody tr:focus-visible {
+  outline-offset: -2px;
+}
+/* Rows off the screen are not laid out until they are scrolled to, so a list of hundreds stays smooth. */
+.sm-table tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 54px;
+}
+.sm-cell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.sm-cell > .sm-pic,
+.sm-cell-text {
+  width: 38px;
+  height: 42px;
+  border-radius: 6px;
+  flex: none;
+}
+.sm-cell-text {
+  display: grid;
+  place-items: center;
+  background: var(--sm-sel);
+  color: var(--sm-act);
+}
+.sm-cell :is(h3, strong) {
+  font-size: var(--sm-font-size);
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sm-more {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sm-reach-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+  min-height: 28px;
+}
+.sm-reach-figure b {
+  font-size: var(--sm-font-figure);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.sm-stack {
+  display: flex;
+  gap: 2px;
+  height: 30px;
+}
+.sm-stack > * {
+  background: var(--sm-tile, var(--sm-network-other));
+  border-radius: 4px;
+  color: var(--sm-on-tile);
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+  min-width: 24px;
+  overflow: hidden;
+}
+.sm-stack .sm-logo {
+  background: none;
+  width: 16px;
+  height: 16px;
+  box-shadow: none;
+}
+.sm-stack :focus-visible {
+  outline-offset: -2px;
+  outline-color: var(--sm-ink);
+}
+.sm-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 9px;
+  min-height: 18px;
+}
+.sm-key b {
+  color: var(--sm-ink);
+  font-weight: 600;
+}
+.sm-conn {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.sm-conn li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-radius-l);
+  padding: 10px 12px;
+}
+.sm-conn li > div {
+  flex: 1;
+}
+.sm-conn h2 {
+  margin-bottom: 10px;
+}
+.sm-section-title {
+  margin-bottom: 10px;
+}
+
+/* The page of one account. */
+.sm-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 16px 16px;
+  flex-wrap: wrap;
+}
+.sm-head-text {
+  flex: 1 1 230px;
+}
+.sm-head-name {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.sm-head-text p {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.sm-nums {
+  display: flex;
+  gap: 26px;
+}
+.sm-nums b {
+  display: block;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.sm-wall {
+  padding: 0 16px 40px;
+  max-width: 1180px;
+}
+.sm-tiles {
+  display: grid;
+  gap: 4px;
+}
+.sm-tiles.is-squares {
+  grid-template-columns: repeat(auto-fill, minmax(min(30%, 190px), 1fr));
+}
+.sm-tiles.is-squares .sm-pic {
+  aspect-ratio: 4 / 5;
+}
+.sm-tiles.is-tall {
+  grid-template-columns: repeat(auto-fill, minmax(min(30%, 150px), 1fr));
+  gap: 6px;
+}
+.sm-tiles.is-tall .sm-pic {
+  aspect-ratio: 9 / 15;
+}
+.sm-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sm-radius-xs);
+  display: block;
+  background: var(--sm-hold);
+}
+.sm-tile-label {
+  position: absolute;
+  inset: auto 0 0;
+  color: #fff;
+  padding: 26px 9px 7px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
+  display: flex;
+  gap: 12px;
+  font-size: var(--sm-font-small);
+  font-weight: 600;
+}
+.sm-tile-label span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.sm-tile-label .sm-icon {
+  width: 15px;
+  height: 15px;
+}
+.sm-tile-words {
+  aspect-ratio: 4 / 5;
+  padding: 12px;
+  background: var(--sm-sel);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.sm-tiles.is-films {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px 14px;
+}
+.sm-tiles.is-films .sm-pic {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--sm-radius-m);
+}
+.sm-tiles.is-films h3 {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.sm-film {
+  position: relative;
+  display: block;
+  border-radius: var(--sm-radius-m);
+  overflow: hidden;
+}
+.sm-duration {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  color: #fff;
+  background: rgb(0 0 0 / 0.75);
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: var(--sm-font-small);
+  font-weight: 600;
+}
+.sm-pins {
+  columns: 5 150px;
+  column-gap: 12px;
+}
+.sm-pins li {
+  break-inside: avoid;
+  margin-bottom: 14px;
+}
+.sm-pins .sm-pic {
+  border-radius: 14px;
+  aspect-ratio: 3 / 4;
+}
+.sm-pins li:nth-child(4n + 2) .sm-pic {
+  aspect-ratio: 1;
+}
+.sm-pins li:nth-child(4n + 3) .sm-pic {
+  aspect-ratio: 2 / 3;
+}
+.sm-pins li:nth-child(4n) .sm-pic {
+  aspect-ratio: 4 / 5;
+}
+.sm-pins h3 {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.sm-pins a {
+  display: block;
+  border-radius: 14px;
+  text-decoration: none;
+}
+.sm-feed {
+  columns: 3 270px;
+  column-gap: 14px;
+}
+.sm-feed li {
+  break-inside: avoid;
+  margin-bottom: 14px;
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-radius-xl);
+  overflow: hidden;
+}
+.sm-feed-words {
+  padding: 11px 13px;
+  overflow-wrap: anywhere;
+}
+.sm-feed-words p {
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sm-feed .sm-pic {
+  aspect-ratio: 3 / 2;
+}
+.sm-feed a {
+  display: block;
+  text-decoration: none;
+}
+.sm-engage {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  color: var(--sm-soft);
+  font-size: var(--sm-font-small);
+}
+.sm-engage span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.sm-wall-skel {
+  border-radius: var(--sm-radius-xs);
+}
+.sm-tiles.is-squares .sm-wall-skel {
+  aspect-ratio: 4 / 5;
+}
+.sm-tiles.is-tall .sm-wall-skel {
+  aspect-ratio: 9 / 15;
+}
+.sm-tiles.is-films .sm-wall-skel {
+  aspect-ratio: 16 / 11;
+  border-radius: var(--sm-radius-m);
+}
+.sm-pins .sm-wall-skel {
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+}
+.sm-feed .sm-wall-skel {
+  aspect-ratio: 3 / 2.6;
+  border-radius: var(--sm-radius-xl);
+}
+.sm-cell :is(h3, strong) button {
+  text-align: start;
+  font-weight: inherit;
+  line-height: inherit;
+}
+.sm-cell :is(h3, strong) button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sm-feed li.is-skel {
+  border: 0;
+}
+.sm-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sm-steps .sm-btn {
+  height: 30px;
+  font-size: var(--sm-font-small);
+}
+.sm-steps.is-quiet {
+  margin-top: 6px;
+}
+.sm-steps.is-quiet .sm-btn:first-child {
+  margin-left: -11px;
+}
+.sm-log {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: start;
+  padding: 11px 0;
+}
+.sm-log + .sm-log {
+  border-top: 1px solid var(--sm-fine);
+}
+.sm-log > .sm-icon {
+  margin-top: 2px;
+}
+.sm-log.is-bad > .sm-icon {
+  color: var(--sm-now-ink);
+}
+.sm-log.is-ok > .sm-icon {
+  color: var(--sm-act);
+}
+.sm-log p {
+  font-size: var(--sm-font-small);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.sm-log-day {
+  padding: 14px 0 2px;
+  font-size: var(--sm-font-small);
+  color: var(--sm-soft);
+  font-weight: 600;
+}
+.sm-log-none {
+  padding: 24px 0;
+}
+.sm-log-skel {
+  height: 58px;
+  margin-top: 12px;
+}
+.sm-log-mail {
+  margin-top: 18px;
+}
+.sm-tries {
+  margin-top: 8px;
+  border-left: 2px solid var(--sm-line);
+  padding-left: 10px;
+  font-size: var(--sm-font-small);
+  color: var(--sm-soft);
+}
+.sm-tries li {
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+.sm-tries button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--sm-ink);
+}
+.sm-why {
+  flex: 1 0 100%;
+  padding: 0 0 4px 29px;
+  font-size: var(--sm-font-small);
+  overflow-wrap: anywhere;
+}
+.sm-ask {
+  background: var(--sm-rail);
+  border-radius: var(--sm-radius-m);
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+.sm-bell {
+  position: relative;
+}
+.sm-bell-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--sm-now-ink);
+  color: var(--sm-on-now);
+  font-size: 12px;
+  font-weight: 650;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+}
+/* The offline line takes a strip of its own at the top, so it covers nothing while it is there. */
+.sm-root.is-offline {
+  box-sizing: border-box;
+  padding-top: calc(30px + var(--sm-safe-top));
+}
+.sm-net {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: calc(30px + var(--sm-safe-top));
+  padding: var(--sm-safe-top) 12px 0;
+  background: var(--sm-ink);
+  color: var(--sm-bg);
+  font-size: var(--sm-font-small);
+  font-weight: 550;
+  line-height: 30px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-broken {
+  padding: 18px 16px;
+}
+.sm-pane.sm-broken {
+  display: block;
+}
+.sm-sk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.sm-sk button {
+  opacity: 0.35;
+  border-radius: var(--sm-radius-m);
+}
+.sm-sk [aria-pressed='true'] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--sm-bg), 0 0 0 4px var(--sm-act);
+}
+.sm-steps.is-top {
+  margin: 0 0 14px;
+}
+.sm-steps.is-top .sm-btn {
+  height: var(--sm-control);
+  font-size: inherit;
+}
+.sm-sched-intro {
+  margin-bottom: 12px;
+}
+.sm-times em {
+  font-style: normal;
+}
+.sm-feed li > a > .sm-engage,
+.sm-feed li > div > .sm-engage {
+  margin: 0;
+  padding: 9px 13px;
+}

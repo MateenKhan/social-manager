@@ -1,0 +1,27 @@
+{
+  "name": "social-manager-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm --filter @jugaaadi/social-manager build && pnpm --filter demo build",
+    "test": "pnpm -r test && node --test tools/guard.test.mjs",
+    "typecheck": "pnpm -r typecheck",
+    "demo": "pnpm --filter demo dev",
+    "guard": "node tools/guard.mjs",
+    "logos": "node tools/make-brand-paths.mjs",
+    "pictures": "node tools/make-demo-pictures.mjs",
+    "check": "node tools/check.mjs",
+    "look": "node tools/look.mjs",
+    "leave": "node tools/leave.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "axe-core": "^4.14.1",
+    "simple-icons": "11.15.0",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,124 @@
+/*
+ * Every colour, radius, size and shadow the screens use. A host changes the
+ * look by setting these on .sm-root or on any element around it.
+ */
+.sm-root {
+  --sm-bg: #ffffff;
+  --sm-rail: #f3f5f6;
+  --sm-ink: #192226;
+  --sm-soft: #5b686e;
+  --sm-line: #e2e7e9;
+  --sm-fine: #eef1f2;
+  --sm-hover: #eaeef0;
+  --sm-act: #0b6b53;
+  --sm-on-act: #ffffff;
+  --sm-sel: #e3f1ec;
+  --sm-now: #d2452a;
+  --sm-now-ink: #bf3a20;
+  --sm-on-now: #ffffff;
+  --sm-warn: #a3411d;
+  --sm-hold: #dbe1e3;
+  --sm-shine: #f2f5f6;
+  --sm-past: rgb(20 40 50 / 0.022);
+  --sm-tile-ring: transparent;
+  --sm-shadow: 0 12px 40px -12px rgb(20 35 40 / 0.34);
+  --sm-lift: 0 18px 34px -10px rgb(0 0 0 / 0.6);
+
+  /* The preview of a post is always drawn as the network draws it, on white. */
+  --sm-mock-bg: #ffffff;
+  --sm-mock-ink: #14171a;
+  --sm-mock-soft: #69737a;
+  --sm-mock-paper: #f4f2ed;
+  --sm-on-picture: #ffffff;
+  --sm-picture-chip: rgb(0 0 0 / 0.66);
+
+  --sm-youtube: #ff0033;
+  --sm-instagram: radial-gradient(circle at 28% 108%, #fdf497 0 6%, #fd5949 44%, #d6249f 62%, #285aeb 92%);
+  --sm-instagram-flat: #c3307a;
+  --sm-facebook: #0866ff;
+  --sm-tiktok: #000000;
+  --sm-threads: #000000;
+  --sm-x: #000000;
+  --sm-linkedin: #0a66c2;
+  --sm-pinterest: #e60023;
+  --sm-network-other: #5b686e;
+  --sm-on-tile: #ffffff;
+
+  --sm-font: inherit;
+  --sm-font-size: 14px;
+  --sm-font-small: 13px;
+  --sm-font-field: 15px;
+  --sm-font-title: 17px;
+  --sm-font-figure: 28px;
+  --sm-line-height: 1.4;
+
+  --sm-radius-xs: 5px;
+  --sm-radius-s: 7px;
+  --sm-radius-m: 8px;
+  --sm-radius-l: 9px;
+  --sm-radius-xl: 10px;
+  --sm-radius-2xl: 12px;
+  --sm-radius-pill: 999px;
+  --sm-radius-tile: 27%;
+
+  --sm-control: 32px;
+  --sm-bar: 52px;
+  --sm-rail-width: 212px;
+  --sm-hour: 48px;
+
+  /* A host whose page does not reach the edge of the screen sets these to 0. */
+  --sm-safe-top: env(safe-area-inset-top, 0px);
+  --sm-safe-right: env(safe-area-inset-right, 0px);
+  --sm-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --sm-safe-left: env(safe-area-inset-left, 0px);
+
+  color-scheme: light;
+}
+
+.sm-root[data-sm-theme='dark'] {
+  --sm-bg: #171c1e;
+  --sm-rail: #12171a;
+  --sm-ink: #e9eeef;
+  --sm-soft: #98a5aa;
+  --sm-line: #2a3236;
+  --sm-fine: #20272a;
+  --sm-hover: #222a2d;
+  --sm-act: #4fc3a0;
+  --sm-on-act: #0a1f18;
+  --sm-sel: #1c332c;
+  --sm-now: #ff7d62;
+  --sm-now-ink: #ff7d62;
+  --sm-on-now: #2a0d06;
+  --sm-warn: #ffab8a;
+  --sm-hold: #2a3236;
+  --sm-shine: #414c51;
+  --sm-past: rgb(255 255 255 / 0.014);
+  --sm-tile-ring: rgb(255 255 255 / 0.22);
+  --sm-shadow: 0 12px 40px -8px #000;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sm-root:not([data-sm-theme='light']) {
+    --sm-bg: #171c1e;
+    --sm-rail: #12171a;
+    --sm-ink: #e9eeef;
+    --sm-soft: #98a5aa;
+    --sm-line: #2a3236;
+    --sm-fine: #20272a;
+    --sm-hover: #222a2d;
+    --sm-act: #4fc3a0;
+    --sm-on-act: #0a1f18;
+    --sm-sel: #1c332c;
+    --sm-now: #ff7d62;
+    --sm-now-ink: #ff7d62;
+    --sm-on-now: #2a0d06;
+    --sm-warn: #ffab8a;
+    --sm-hold: #2a3236;
+    --sm-shine: #414c51;
+    --sm-past: rgb(255 255 255 / 0.014);
+    --sm-tile-ring: rgb(255 255 255 / 0.22);
+    --sm-shadow: 0 12px 40px -8px #000;
+    color-scheme: dark;
+  }
+}
