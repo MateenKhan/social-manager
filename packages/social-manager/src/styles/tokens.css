@@ -1,8 +1,12 @@
 /*
  * Every colour, radius, size and shadow the screens use. A host changes the
- * look by setting these on .sm-root or on any element around it.
+ * look by setting these on a class of its own that it passes to the manager
+ * as `className`. The selectors here are inside :where(), which weighs
+ * nothing, so the host's class wins in both themes, wherever its stylesheet
+ * stands. A value set on an element around the manager does not arrive: the
+ * manager's own element sets them.
  */
-.sm-root {
+:where(.sm-root) {
   --sm-bg: #ffffff;
   --sm-rail: #f3f5f6;
   --sm-ink: #192226;
@@ -75,7 +79,7 @@
   color-scheme: light;
 }
 
-.sm-root[data-sm-theme='dark'] {
+:where(.sm-root[data-sm-theme='dark']) {
   --sm-bg: #171c1e;
   --sm-rail: #12171a;
   --sm-ink: #e9eeef;
@@ -99,7 +103,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .sm-root:not([data-sm-theme='light']) {
+  :where(.sm-root:not([data-sm-theme='light'])) {
     --sm-bg: #171c1e;
     --sm-rail: #12171a;
     --sm-ink: #e9eeef;

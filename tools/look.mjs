@@ -7,6 +7,7 @@
 //   node tools/look.mjs cut    http://127.0.0.1:5300/
 //   node tools/look.mjs axe    http://127.0.0.1:5300/
 //   node tools/look.mjs readme http://127.0.0.1:5300/   the picture in the README
+//   node tools/look.mjs theme  http://127.0.0.1:5300/   a host's own colours arrive
 //
 // The demo must be built and served first (pnpm build, then vite preview in
 // apps/demo). Pictures go to test-results/look, which git ignores.
@@ -261,10 +262,42 @@ async function readme(browser) {
   await context.close();
 }
 
+/**
+ * A host sets the colours on a class of its own that it passes to the
+ * manager. They have to arrive in both themes, and whether the host's
+ * stylesheet stands before or after this package's.
+ */
+async function theme(browser) {
+  const wanted = 'rgb(1, 2, 3)';
+  for (const scheme of THEMES) {
+    for (const first of [true, false]) {
+      const { context, page } = await open(browser, { width: 1366, height: 768, phone: false }, scheme);
+      await page.goto(address('plan', scheme));
+      await settled(page);
+      const seen = await page.evaluate(
+        ({ colour, before }) => {
+          const sheet = document.createElement('style');
+          sheet.textContent = `.host-look { --sm-act: ${colour}; --sm-bg: ${colour}; }`;
+          if (before) document.head.prepend(sheet);
+          else document.head.append(sheet);
+          const root = document.querySelector('.sm-root');
+          root.classList.add('host-look');
+          return { button: getComputedStyle(root.querySelector('.sm-btn.is-primary')).backgroundColor, page: getComputedStyle(root).backgroundColor };
+        },
+        { colour: wanted, before: first },
+      );
+      const where = `${scheme} theme, host stylesheet ${first ? 'before' : 'after'} the package's`;
+      if (seen.button !== wanted) problems.push(`${where}: the main button is ${seen.button}, not the host's ${wanted}`);
+      if (seen.page !== wanted) problems.push(`${where}: the background is ${seen.page}, not the host's ${wanted}`);
+      await context.close();
+    }
+  }
+}
+
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
 try {
-  await { shots, slow, cut, axe, readme }[mode](browser);
+  await { shots, slow, cut, axe, readme, theme }[mode](browser);
 } finally {
   await browser.close();
 }

@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openComposer } from '../../src/ui/open-composer';
 import { SocialManager } from '../../src/ui/SocialManager';
 import { localZone } from '../../src/logic/time';
 import { account, fakeClient, schedule } from '../fake';
@@ -127,5 +128,23 @@ describe('the composer inside the manager', () => {
     const later = await sendFrom(1);
     expect(later.publishAt).toBe(new Date(2026, 5, 12, 10, 0).toISOString());
     expect(later).not.toHaveProperty('scheduleId');
+  });
+});
+
+describe('the composer opened by itself', () => {
+  it('carries the class and the style the host gives it, so the host can set its colours there, and goes away when closed', async () => {
+    const onClose = vi.fn();
+    let opened: { close: () => void } = { close: () => undefined };
+    await act(async () => {
+      opened = openComposer({ client: client() as never, now, locale: 'en-GB', layout: 'wide', storageKey: null, className: 'host-look', style: { colorScheme: 'dark' }, theme: 'dark', onClose });
+    });
+    await screen.findByPlaceholderText('Write something');
+    const root = document.querySelector('.sm-root') as HTMLElement;
+    expect([...root.classList]).toEqual(expect.arrayContaining(['sm-root', 'is-overlay', 'host-look']));
+    expect(root.style.colorScheme).toBe('dark');
+    expect(root.dataset.smTheme).toBe('dark');
+    act(() => opened.close());
+    expect(document.querySelector('.sm-root')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

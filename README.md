@@ -183,10 +183,14 @@ your server and on what each network has allowed your application to do.
 ## Theming
 
 Every colour, radius, size and shadow is a CSS variable that starts with
-`--sm-`. Set them on any element around the manager:
+`--sm-`. Set them on a class of your own and pass that class to the manager:
+
+```tsx
+<SocialManager client={client} className="my-social" />
+```
 
 ```css
-.my-page {
+.my-social {
   --sm-act: #1d4ed8; /* buttons and what is selected */
   --sm-on-act: #ffffff; /* words on that colour */
   --sm-bg: #ffffff;
@@ -195,7 +199,12 @@ Every colour, radius, size and shadow is a CSS variable that starts with
 }
 ```
 
-- `theme` is `auto` (follows the device), `light` or `dark`.
+- Your class wins over the built-in colours in both themes, wherever your
+  stylesheet stands. A value set on an element around the manager does not
+  arrive, because the manager's own element sets them. `style` works too,
+  and `SocialProvider` and `openComposer` take the same `className`.
+- `theme` is `auto` (follows the device), `light` or `dark`. A site with one
+  look of its own passes that one.
 - The font is taken from your page. Set `--sm-font` to choose another.
 - All rules sit under `.sm-root`, so nothing leaks into your page.
 - The layout follows the width of the box the manager is put in, not the

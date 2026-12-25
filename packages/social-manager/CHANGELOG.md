@@ -51,6 +51,9 @@ The first release.
   is kept, so a post started another way never takes the place of one that
   was not finished. They are kept per browser, so a host with sign-in
   passes a `storageKey` that holds the person's own id.
+- A host sets its colours on a class it passes as `className`. The built-in
+  colours weigh nothing against it, in both themes. `openComposer` takes
+  `className` and `style` too.
 - After Post now the screen says the post is being sent. Only its state and
   Activity say it is posted. Signing in again makes an account ready and
   sends nothing: a post that did not go out then offers Send again.
