@@ -16,6 +16,16 @@ import { fakeClient, post, target } from '../fake';
 const NOW = new Date(2026, 5, 10, 12, 0);
 const at = (days: number, hour: number, minute = 0) => new Date(2026, 5, 10 + days, hour, minute).toISOString();
 const HOUR_PX = 48;
+const brought = vi.fn();
+const moved = vi.fn();
+
+vi.mock('../../src/ui/into-sight', () => ({
+  bringIntoSight: (element: Element | null) => {
+    brought(element?.getAttribute('data-sm-entry') ?? null);
+    // A browser of today answers a scroll with a promise.
+    return Promise.resolve();
+  },
+}));
 
 afterEach(() => {
   cleanup();
@@ -28,12 +38,9 @@ async function board(posts: SocialPost[], layout: 'wide' | 'phone' = 'wide') {
   const Probe = () => ((store = useManager().store), null);
   const opened = vi.fn();
   const client = fakeClient({ posts });
-  const brought = vi.fn();
-  Element.prototype.scrollIntoView = function (this: Element, how?: boolean | ScrollIntoViewOptions) {
-    brought(this.getAttribute('data-sm-entry') ?? this.getAttribute('data-sm-holds'), how);
-    // A browser of today answers a scroll with a promise.
-    return Promise.resolve() as never;
-  };
+  brought.mockClear();
+  // Only the list itself may be scrolled: scrollIntoView would move the boxes around it too.
+  Element.prototype.scrollIntoView = moved;
   const view = render(
     <SocialProvider client={client as never} now={() => NOW} locale="en-GB" layout={layout} storageKey={null}>
       <Probe />
@@ -43,10 +50,9 @@ async function board(posts: SocialPost[], layout: 'wide' | 'phone' = 'wide') {
   await screen.findByRole('heading', { level: 1 });
   await act(async () => undefined);
   await act(async () => undefined);
-  return { store: store as ManagerStore, opened, client, brought, scroller: view.container.querySelector<HTMLElement>('.sm-board') };
+  return { store: store as ManagerStore, opened, client, scroller: view.container.querySelector<HTMLElement>('.sm-board') };
 }
 
-const calm = (reduce: boolean) => vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduce && query.includes('reduce'), addEventListener: () => undefined, removeEventListener: () => undefined }));
 
 describe('where the week board stands', () => {
   it('opens a little before the working day when no post of the week is earlier', async () => {
@@ -60,41 +66,32 @@ describe('where the week board stands', () => {
   });
 
   it('brings a post planned late in the day into sight, smoothly', async () => {
-    calm(false);
     const faults = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    const { store, brought } = await board([post('1', at(1, 10))]);
+    const { store } = await board([post('1', at(1, 10))]);
     expect(brought).not.toHaveBeenCalled();
     await act(async () => store.putPost(post('9', at(1, 21, 15)), true));
     expect(brought).toHaveBeenCalledTimes(1);
-    expect(brought).toHaveBeenCalledWith('9', { block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    expect(brought).toHaveBeenCalledWith('9');
+    expect(moved).not.toHaveBeenCalled();
     await act(async () => store.putPost(post('10', at(2, 21, 15)), true));
     expect(brought).toHaveBeenCalledTimes(2);
     expect(faults.mock.calls.map((call) => String(call[0]))).toEqual([]);
   });
 
-  it('brings it into sight at once for a person who asked for less motion', async () => {
-    calm(true);
-    const { store, brought } = await board([post('1', at(1, 10))]);
-    await act(async () => store.putPost(post('9', at(1, 21, 15)), true));
-    expect(brought).toHaveBeenCalledWith('9', { block: 'nearest', inline: 'nearest', behavior: 'auto' });
-  });
-
   it('changes the week for a post planned in another one, and brings it into sight there', async () => {
-    calm(false);
-    const { store, brought } = await board([post('1', at(1, 10))]);
+    const { store } = await board([post('1', at(1, 10))]);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('9 Jun to 15 Jun');
     await act(async () => store.putPost(post('9', at(20, 9)), true));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('30 Jun to 6 Jul');
     expect(screen.getByRole('button', { name: /Post 9/ })).toBeTruthy();
-    expect(brought).toHaveBeenCalledWith('9', expect.objectContaining({ behavior: 'smooth' }));
+    expect(brought).toHaveBeenCalledWith('9');
   });
 
   it('brings a moved post into sight, and leaves the board alone when posts only come with a reload', async () => {
-    calm(false);
-    const { store, brought, client } = await board([post('1', at(1, 10))]);
+    const { store, client } = await board([post('1', at(1, 10))]);
     await act(async () => void (await store.retime('1', new Date(at(2, 20)))));
     expect(brought).toHaveBeenCalledTimes(1);
-    expect(brought).toHaveBeenLastCalledWith('1', expect.anything());
+    expect(brought).toHaveBeenLastCalledWith('1');
     client.listPosts.mockResolvedValueOnce({ posts: [post('1', at(2, 20)), post('7', at(3, 22))], next: null });
     await act(async () => {
       store.load('posts');
@@ -106,12 +103,11 @@ describe('where the week board stands', () => {
   });
 
   it('shows the day of a planned post on a phone', async () => {
-    calm(false);
-    const { store, brought } = await board([post('1', at(0, 15))], 'phone');
+    const { store } = await board([post('1', at(0, 15))], 'phone');
     expect(screen.queryByRole('button', { name: /Post 9/ })).toBeNull();
     await act(async () => store.putPost(post('9', at(9, 9)), true));
     expect(screen.getByRole('button', { name: /Post 9/ })).toBeTruthy();
-    expect(brought).toHaveBeenCalledWith('9', expect.anything());
+    expect(brought).toHaveBeenCalledWith('9');
   });
 });
 
@@ -172,11 +168,10 @@ describe('many posts close together on the board', () => {
   });
 
   it('brings a post that was planned into the crowd into sight as a card, not folded away', async () => {
-    calm(false);
-    const { store, brought } = await board(crowd());
+    const { store } = await board(crowd());
     await act(async () => store.putPost(post('9', at(1, 9, 55), { text: 'Late one' }), true));
     expect(screen.getByRole('button', { name: /Late one/ }).getAttribute('data-sm-entry')).toBe('9');
-    expect(brought).toHaveBeenCalledWith('9', expect.anything());
+    expect(brought).toHaveBeenCalledWith('9');
   });
 
   it('is styled by its own class only: no other sheet has a rule for it that could push it over a post', async () => {

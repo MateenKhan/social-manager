@@ -180,9 +180,9 @@
   height: 18px;
   box-shadow: none;
 }
+/* The room a post brought into sight keeps: under the row of days that stays in place, and off the end. */
 .sm-post,
-.sm-fold,
-.sm-daycard {
+.sm-fold {
   scroll-margin: 52px 6px 10px;
 }
 .sm-fold {

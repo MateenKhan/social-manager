@@ -14,6 +14,7 @@ import type { ComposeRequest } from './compose-request';
 import { useBarEnd, useManager, useManagerState } from './context';
 import { DayList } from './DayList';
 import { DraftTray } from './DraftTray';
+import { bringIntoSight } from './into-sight';
 import { Button, cx, Icon, Skeleton, WaitNote } from './kit';
 import { MorePosts } from './MorePosts';
 import { type CardWords, PostCard } from './PostCard';
@@ -39,8 +40,6 @@ function laneStyle(top: number, lane: number, of: number, tight = false): CSSPro
   const width = tight ? `(100% - ${MARK_PX}px)` : '100%';
   return of > 1 ? { top, left: `calc(${width} * ${lane / of} + 3px)`, right: 'auto', width: `calc(${width} / ${of} - 6px)` } : { top };
 }
-
-const lessMotion = (): boolean => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * The plan of a week. Each post stands at its exact time as a picture, free
@@ -112,7 +111,7 @@ export function WeekBoard({ selectedPostId = null, onOpenPost, onCompose, onOpen
   }, [phone, data, waiting]);
 
   // A post the person has just planned, sent or moved is brought into sight, in another week if it lies there.
-  const bring = (postId: string) => body.current?.querySelector(`[data-sm-entry="${CSS.escape(postId)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: lessMotion() ? 'auto' : 'smooth' });
+  const bring = (postId: string) => bringIntoSight(body.current?.querySelector(`[data-sm-entry="${CSS.escape(postId)}"]`));
   useEffect(() => {
     if (seenPlaced.current === placedPost || !placedPost) return;
     seenPlaced.current = placedPost;

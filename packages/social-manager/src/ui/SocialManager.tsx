@@ -90,7 +90,8 @@ function Shell({ view, setView, brand }: { view: ManagerView; setView: (view: Ma
       const y = Math.max(0, target.scrollTop);
       const end = y + target.clientHeight > target.scrollHeight - 60;
       if (Math.abs(y - was) < 8 && !end) return;
-      setTabsOff(y > was && y > 60 && !end);
+      // A scroll the manager made itself, to show a post, takes no tabs away.
+      if (!target.hasAttribute('data-sm-led')) setTabsOff(y > was && y > 60 && !end);
       was = y;
     };
     const onFocus = (event: FocusEvent) => setTyping(event.target instanceof HTMLElement && event.target.matches(TYPING));

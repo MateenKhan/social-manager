@@ -78,3 +78,35 @@ describe('the message at the bottom of a phone', () => {
   });
 });
 
+describe('the tabs of a phone and a scroll', () => {
+  const scrolled = (body: HTMLElement, top: number) => {
+    body.scrollTop = top;
+    fireEvent.scroll(body);
+  };
+  async function plan() {
+    const view = render(<SocialManager client={fakeClient({ posts: [post('1', at(0, 15))] }) as never} now={() => NOW} locale="en-GB" layout="phone" storageKey={null} navigate={vi.fn()} />);
+    await screen.findAllByRole('navigation');
+    await act(async () => undefined);
+    const body = view.container.querySelector<HTMLElement>('.sm-body') as HTMLElement;
+    Object.defineProperty(body, 'scrollHeight', { value: 3000, configurable: true });
+    Object.defineProperty(body, 'clientHeight', { value: 600, configurable: true });
+    return { body, tabs: view.container.querySelector<HTMLElement>('.sm-tabs') as HTMLElement };
+  }
+
+  it('lets the tabs leave when the person scrolls down, as before', async () => {
+    const { body, tabs } = await plan();
+    scrolled(body, 400);
+    expect(tabs.classList.contains('is-off')).toBe(true);
+  });
+
+  it('keeps the tabs when the manager itself scrolls to a post, and lets them leave again at the next scroll by hand', async () => {
+    const { body, tabs } = await plan();
+    body.setAttribute('data-sm-led', '');
+    scrolled(body, 400);
+    scrolled(body, 800);
+    expect(tabs.classList.contains('is-off')).toBe(false);
+    body.removeAttribute('data-sm-led');
+    scrolled(body, 1200);
+    expect(tabs.classList.contains('is-off')).toBe(true);
+  });
+});
