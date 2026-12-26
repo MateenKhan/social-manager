@@ -115,6 +115,18 @@ describe('loading', () => {
     calm.stop();
   });
 
+  it('reads the accounts again while a post is on its way, so one the network signed out meanwhile shows as such', async () => {
+    const { client, stop } = await started(fakeClient({ posts: [post('1', later(-1).toISOString(), { targets: [target('ig', 'sending')] })] }));
+    expect(client.overview).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(client.overview).toHaveBeenCalledTimes(2);
+    stop();
+    const calm = await started(fakeClient({ posts: [post('1', later(1).toISOString())] }));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(calm.client.overview).toHaveBeenCalledTimes(1);
+    calm.stop();
+  });
+
   it('stops asking for a waiting post that is more than an hour late', async () => {
     const { client, stop } = await started(fakeClient({ posts: [post('1', new Date(NOW.getTime() - 3_700_000).toISOString())] }));
     await vi.advanceTimersByTimeAsync(60_000);

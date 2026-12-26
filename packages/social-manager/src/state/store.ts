@@ -154,8 +154,9 @@ export class ManagerStore {
       const now = this.now();
       if (!this.state.posts.data.some((post) => onItsWay(post, now))) return;
       this.load('posts', true);
-      // What a try ends in is an Activity entry too, and the bell counts it.
+      // What a try ends in is an Activity entry too, and the bell counts it. A network may also have signed an account out.
       this.reloadActivity();
+      this.load('overview', true);
     }, REFRESH_MS);
     // Back online: what failed is read again in view, the rest quietly behind what is on screen.
     const back = () => {
