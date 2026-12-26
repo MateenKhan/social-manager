@@ -26,5 +26,7 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // A test may read a style sheet as text, to see what it hides.
+    css: { include: /\.css\?raw$/ },
   },
 });

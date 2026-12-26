@@ -216,6 +216,10 @@
 .sm-root[data-sm-layout='phone'] .sm-table.is-accounts td:first-child {
   grid-column: 1;
 }
+/* A post keeps its state on a phone, at the end of the line with its logos and time. */
+.sm-root[data-sm-layout='phone'] .sm-table.is-posts tr {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
 .sm-root[data-sm-layout='phone'] .sm-table td.is-extra {
   display: none;
 }

@@ -12,7 +12,7 @@ import { useBarEnd, useManager, useManagerState } from './context';
 import { useGrowingList } from './growing-list';
 import { Button, Icon, Picture, Segmented, Skeleton, WaitNote } from './kit';
 import { NetworkLogos } from './NetworkLogo';
-import { PostStateLabel } from './PostState';
+import { kindIcon, PostStateLabel } from './PostState';
 
 export interface PostsTableProps {
   onOpenPost: (post: SocialPost) => void;
@@ -43,7 +43,7 @@ const Row = memo(function Row({ post, schedules, strings, locale, now, comes, on
             <Picture src={smallPicture(cover)} />
           ) : (
             <span className="sm-cell-text">
-              <Icon name="text" />
+              <Icon name={kindIcon(post.files)} />
             </span>
           )}
           <strong>
@@ -57,7 +57,7 @@ const Row = memo(function Row({ post, schedules, strings, locale, now, comes, on
         <NetworkLogos networks={networksOf(post)} />
       </td>
       <td className="sm-num is-nowrap">{post.publishAt || comes || post.targets.some((target) => target.status === 'posted') ? strings.dayThenTime(dayWord(at, now, strings, locale), clockTime(minutesOfDay(at))) : ''}</td>
-      <td className="is-extra">
+      <td>
         <PostStateLabel state={stateOf(post, schedules)} strings={strings} />
       </td>
       <td className="is-right sm-num is-extra">{figure(results?.likes)}</td>
@@ -132,7 +132,7 @@ export function PostsTable({ onOpenPost, onCompose }: PostsTableProps): ReactEle
           </select>
         </div>
         <WaitNote state={posts.loaded ? 'ready' : posts.state} strings={strings} onRetry={() => store.load('posts')} />
-        <table className="sm-table" aria-busy={waiting || undefined}>
+        <table className="sm-table is-posts" aria-busy={waiting || undefined}>
           <thead>
             <tr>
               <th scope="col">{strings.columnPost}</th>
@@ -166,7 +166,7 @@ export function PostsTable({ onOpenPost, onCompose }: PostsTableProps): ReactEle
                     <td>
                       <Skeleton line style={{ width: 96 }} />
                     </td>
-                    <td className="is-extra">
+                    <td>
                       <Skeleton line style={{ width: 70 }} />
                     </td>
                     <td className="is-extra" />

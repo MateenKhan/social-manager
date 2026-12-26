@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
-import type { PostState } from '../logic/posts';
+import type { MediaFile } from '../client/types';
+import type { PostKind } from '../logic/networks';
+import { kindOfFiles, type PostState } from '../logic/posts';
 import type { Strings } from '../strings';
 import type { IconName } from './icons';
 import { cx, Icon } from './kit';
@@ -15,6 +17,11 @@ const LOOK: Readonly<Record<PostState, { icon: IconName; tone: '' | 'is-ok' | 'i
   paused: { icon: 'pause', tone: '', word: (strings) => strings.statePaused },
   cancelled: { icon: 'x', tone: '', word: (strings) => strings.stateCancelled },
 };
+
+const KIND: Readonly<Record<PostKind, IconName>> = { photo: 'photo', video: 'video', document: 'doc', text: 'text' };
+
+/** The icon that stands for a post with no picture to show: its film or its document, and the T only for plain words. */
+export const kindIcon = (files: readonly Pick<MediaFile, 'kind'>[]): IconName => KIND[kindOfFiles(files)];
 
 /** The state of a post as an icon and a word, never as a colour alone. */
 export function PostStateLabel({ state, strings }: { state: PostState; strings: Strings }): ReactElement {
