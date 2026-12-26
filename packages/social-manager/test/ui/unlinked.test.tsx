@@ -2,6 +2,12 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClientError, type SocialAccount, type SocialNetwork } from '../../src/client/types';
 import { openComposer } from '../../src/ui/open-composer';
+import base from '../../src/styles/base.css?raw';
+import board from '../../src/styles/board.css?raw';
+import composerSheet from '../../src/styles/composer.css?raw';
+import lists from '../../src/styles/lists.css?raw';
+import phone from '../../src/styles/phone.css?raw';
+import shell from '../../src/styles/shell.css?raw';
 import { SocialManager } from '../../src/ui/SocialManager';
 import { account, fakeClient } from '../fake';
 
@@ -33,6 +39,7 @@ async function composer(use: object, more: object = {}) {
 const tile = (row: HTMLElement, network: string) => within(row).getByRole('button', { name: `Preview on ${network}. Not connected` });
 
 // A composer opened by itself is not known to the test library, so it is closed here.
+const SHEETS = [base, board, composerSheet, lists, phone, shell].join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 let alone: ReturnType<typeof openComposer> | null = null;
 
 beforeEach(() => window.localStorage.clear());
@@ -92,6 +99,20 @@ describe('the composer before any account is connected', () => {
     expect((within(pane).getByRole('button', { name: 'Add to plan' }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(within(repeat).getByRole('button', { name: 'Once' }));
     expect((within(pane).getByRole('button', { name: 'Post now' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('keeps that line beside the day and the buttons: nothing in its look takes the whole row or pushes them out, except on a phone', async () => {
+    const { use } = host();
+    const { pane } = await composer(use);
+    const line = within(pane).getByText('Connect an account to post.');
+    const footer = line.closest('footer') as HTMLElement;
+    expect(within(footer).getByLabelText('Day and time')).toBeTruthy();
+    expect(within(footer).getByRole('button', { name: 'Add to plan' })).toBeTruthy();
+    const rules = [...SHEETS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector ?? '', body: body ?? '' }));
+    const mine = rules.filter(({ selector }) => [...line.classList].some((name) => new RegExp(`\\.${name}(?![\\w-])`).test(selector)));
+    expect(mine.length).toBeGreaterThan(0);
+    const greedy = mine.filter(({ selector, body }) => !selector.includes("data-sm-layout='phone'") && /flex:\s*\d+\s+0\s+100%|flex-basis:\s*100%|width:\s*100%|white-space:\s*nowrap/.test(body));
+    expect(greedy.map(({ selector }) => selector.trim())).toEqual([]);
   });
 
   it('asks to choose an account, not to connect one, when an account is there and none is chosen', async () => {

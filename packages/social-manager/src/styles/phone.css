@@ -106,6 +106,10 @@
   flex: 1 0 100%;
   max-width: none;
 }
+.sm-root[data-sm-layout='phone'] .sm-pane.is-composer > footer .sm-needs {
+  flex: 1 0 100%;
+  text-align: left;
+}
 .sm-root[data-sm-layout='phone'] .sm-pane > footer .sm-field {
   height: 44px;
 }

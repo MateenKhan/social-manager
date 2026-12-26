@@ -308,7 +308,7 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
           <input className="sm-field" type="time" value={draft.times[0] ?? ''} aria-label={strings.timeOfDay} onChange={(event) => composer.setTime(event.target.value)} />
         ) : null}
         <span className="sm-spacer sm-wide" />
-        {chosen.length === 0 && !waiting ? <span className="sm-small sm-why">{accounts.length === 0 ? strings.connectToPost : strings.chooseToPost}</span> : null}
+        {chosen.length === 0 && !waiting ? <span className="sm-small sm-needs">{accounts.length === 0 ? strings.connectToPost : strings.chooseToPost}</span> : null}
         {editing || repeats ? null : (
           <Button busy={pressed === 'now'} disabled={chosen.length === 0 || (state.sending && pressed !== 'now')} onClick={() => send('now')}>
             {strings.postNow}

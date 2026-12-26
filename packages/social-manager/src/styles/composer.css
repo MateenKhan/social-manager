@@ -746,3 +746,9 @@
   flex: 1 1 150px;
   max-width: 210px;
 }
+/* Why nothing can be posted yet. It sits beside the buttons and gives way before they do. */
+.sm-pane.is-composer > footer .sm-needs {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: right;
+}
