@@ -152,7 +152,10 @@ export class ManagerStore {
     for (const key of AT_START) this.load(key);
     const refresh = setInterval(() => {
       const now = this.now();
-      if (this.state.posts.data.some((post) => onItsWay(post, now))) this.load('posts', true);
+      if (!this.state.posts.data.some((post) => onItsWay(post, now))) return;
+      this.load('posts', true);
+      // What a try ends in is an Activity entry too, and the bell counts it.
+      this.reloadActivity();
     }, REFRESH_MS);
     // Back online: what failed is read again in view, the rest quietly behind what is on screen.
     const back = () => {

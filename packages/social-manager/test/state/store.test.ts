@@ -98,6 +98,23 @@ describe('loading', () => {
     notYet.stop();
   });
 
+  it('reads Activity again while a post is on its way, so a try that ends by itself shows there', async () => {
+    const { client, store, stop } = await started(fakeClient({ posts: [post('1', later(-1).toISOString(), { targets: [target('ig', 'sending')] })] }));
+    store.load('activity');
+    await vi.advanceTimersByTimeAsync(0);
+    const before = client.listActivity.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(client.listActivity.mock.calls.slice(before).map((call) => call[0]?.needsLook === true)).toEqual([true, false]);
+    stop();
+    const calm = await started(fakeClient({ posts: [post('1', later(1).toISOString())] }));
+    calm.store.load('activity');
+    await vi.advanceTimersByTimeAsync(0);
+    const asked = calm.client.listActivity.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(calm.client.listActivity.mock.calls.length).toBe(asked);
+    calm.stop();
+  });
+
   it('stops asking for a waiting post that is more than an hour late', async () => {
     const { client, stop } = await started(fakeClient({ posts: [post('1', new Date(NOW.getTime() - 3_700_000).toISOString())] }));
     await vi.advanceTimersByTimeAsync(60_000);
