@@ -147,6 +147,10 @@
   margin-inline-end: 4px;
   vertical-align: -2px;
 }
+/* On a card the mark stands between the time and the words. */
+.sm-post .sm-pic.is-missing {
+  padding-bottom: 20px;
+}
 .sm-post .sm-pic:not(.is-ok, .is-seen, .is-missing) ~ .sm-post-label {
   visibility: hidden;
 }

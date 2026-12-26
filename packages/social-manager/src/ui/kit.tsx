@@ -104,7 +104,14 @@ export function Picture({ src, eager, className, alt = '', onLoad, onError, ...r
     }
   }, [address]);
   const classes = cx('sm-pic', state === 'ok' && 'is-ok', state === 'seen' && 'is-seen', state === 'missing' && 'is-missing', className);
-  if (!address) return <span className={classes} role={alt ? 'img' : undefined} aria-label={alt || undefined} style={rest.style} />;
+  // A picture that is gone is the everyday case: a store keeps a posted file only for a while. The browser's own mark for it never shows.
+  if (!address || state === 'missing') {
+    return (
+      <span className={classes} role={alt ? 'img' : undefined} aria-label={alt || undefined} style={rest.style}>
+        <Icon name="photo" />
+      </span>
+    );
+  }
   return (
     <img
       ref={element}
@@ -140,9 +147,11 @@ export interface AvatarProps {
 /** The picture of an account, or its initials, with the network's tile at the corner. */
 export function Avatar({ name, picture, network, big, className }: AvatarProps): ReactElement {
   const address = safePicture(picture);
+  // A face that does not load falls back to the initials, as an account without a picture does.
+  const [gone, setGone] = useState<string | null>(null);
   return (
     <span className={cx('sm-avatar', big && 'is-big', className)}>
-      <span className="sm-avatar-face">{address ? <Picture src={address} eager /> : initialsOf(name)}</span>
+      <span className="sm-avatar-face">{address && address !== gone ? <Picture src={address} eager onError={() => setGone(address)} /> : initialsOf(name)}</span>
       {network ? <NetworkLogo network={network} /> : null}
     </span>
   );
