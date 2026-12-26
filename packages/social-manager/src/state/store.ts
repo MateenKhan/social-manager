@@ -91,7 +91,7 @@ const UNDO_MS = 7000;
 const REFRESH_MS = 20_000;
 
 type ListKey = 'overview' | 'posts' | 'drafts' | 'schedules' | 'library' | 'attention' | 'activity' | 'notices';
-const AT_START = ['overview', 'posts', 'drafts', 'schedules', 'attention'] as const;
+export const AT_START = ['overview', 'posts', 'drafts', 'schedules', 'attention'] as const;
 
 export class ManagerStore {
   readonly client: SocialClient;

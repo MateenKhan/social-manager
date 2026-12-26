@@ -4,6 +4,29 @@ All notable changes to `@jugaaadi/social-manager` are written here. The
 project follows [semantic versioning](https://semver.org). While the version
 starts with 0, a minor version may change the client interface.
 
+## 0.3.0
+
+The whole manager is useful to a person the host does not know yet.
+
+- `connectFirst` now counts wherever an account is connected or signed in
+  again, not only in the composer. The list of accounts shows the step
+  once, above the networks still to connect, in place of a Connect on each
+  of them. "Sign in again" in the list, on the page of an account and under
+  a failed post takes the step too.
+- When the host takes `connectFirst` away, the manager reads everything
+  again, behind what is on screen. A host can so start with a client that
+  answers empty lists, and go on with the real one once the person has
+  signed in to it.
+- A new schedule can be filled in before any account is connected. Its
+  button waits, and the form says in one line what is missing.
+- A file that waited for an account, and that the host then refuses with a
+  sentence of its own (`ClientError.problems`), goes on waiting. The
+  sentence is shown, and the file is not marked as failed.
+
+### For the host
+
+- `connectFirst` has a wider meaning, as above. Nothing else changed.
+
 ## 0.2.0
 
 The composer is useful before any account is connected.

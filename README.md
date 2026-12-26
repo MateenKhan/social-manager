@@ -103,6 +103,14 @@ plan say in one line why they wait.
 <SocialManager client={client} connectFirst={signedIn ? undefined : { label: 'Sign in to connect', onPress: openSignIn }} />
 ```
 
+  It takes the place of Connect everywhere: in the composer, above the
+  networks in the list of accounts, and for "Sign in again". Until then you
+  can pass a client that answers empty lists and refuses what needs your
+  server with a sentence, such as `new ClientError('refused', 'Signed out',
+  { problems: ['Sign in to save a draft.'] })`: the sentence is shown and
+  nothing written is lost. When you take `connectFirst` away, everything is
+  read again.
+
   `onPress` runs in the press itself, so it may open a new tab. The accounts
   are read again when the person comes back to the page. A composer opened
   with `openComposer` is told by its handle when that step is no longer

@@ -6,6 +6,7 @@ import { rulesFor } from '../logic/networks';
 import type { TargetIssue } from '../logic/posts';
 import { useManager, useManagerState } from './context';
 import { Button, Icon } from './kit';
+import { useConnect } from './use-connect';
 
 export interface ProblemStepsProps {
   kind: ActivityKind | TargetIssue;
@@ -22,6 +23,7 @@ export interface ProblemStepsProps {
  */
 export function ProblemSteps({ kind, network, accountId, postId, url }: ProblemStepsProps): ReactElement | null {
   const { store, strings, can } = useManager();
+  const connect = useConnect();
   const account = useManagerState((state) => state.overview.data.accounts.find((entry) => entry.id === accountId));
   const address = safeUrl(url) ?? safeUrl(account?.url);
   const name = rulesFor(network).name;
@@ -41,7 +43,7 @@ export function ProblemSteps({ kind, network, accountId, postId, url }: ProblemS
         }
         if (step === 'signIn' || step === 'connectAgain') {
           return (
-            <Button key={step} icon="again" onClick={() => void store.connect(network)}>
+            <Button key={step} icon="again" onClick={() => connect(network)}>
               {strings.steps[step]}
             </Button>
           );

@@ -427,9 +427,11 @@ export class ComposerStore {
       this.setFile(key, { state: 'done', progress: 1, stored });
     } catch (error) {
       if (isAbort(error) || control.signal.aborted) return;
-      this.setFile(key, { state: 'failed' });
+      // A host that will not take the file yet, and says why in words, is not a failed upload: the file goes on waiting here.
+      const told = wanted && error instanceof ClientError && error.problems.length > 0;
+      this.setFile(key, { state: told ? 'held' : 'failed' });
       this.manager.report(error, 'upload');
-      this.manager.say(error instanceof ClientError && error.kind === 'offline' ? this.manager.strings.actionOffline : this.manager.strings.uploadFailed(entry.name), { tone: 'bad' });
+      this.manager.say(told ? error.problems.join(' ') : error instanceof ClientError && error.kind === 'offline' ? this.manager.strings.actionOffline : this.manager.strings.uploadFailed(entry.name), { tone: 'bad' });
     } finally {
       if (this.uploads.get(key) === control) this.uploads.delete(key);
     }

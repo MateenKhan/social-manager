@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactElement, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { SocialClient } from '../client/types';
 import type { PdfLoader } from '../files/measure';
-import { type ErrorContext, ManagerStore } from '../state/store';
+import { AT_START, type ErrorContext, ManagerStore } from '../state/store';
 import { mergeStrings, type StringOverrides } from '../strings';
 import { Boundary } from './Boundary';
 import { type ConnectFirst, type Layout, ManagerProvider, useManager, useManagerState } from './context';
@@ -111,6 +111,12 @@ export function SocialProvider(props: SocialProviderProps): ReactElement {
   store.strings = strings;
   store.locale = locale;
   useEffect(() => store.start(), [store]);
+  // When the host's own step is done, the host may know the person now: everything is read again, behind what is on screen.
+  const stepped = useRef(false);
+  useEffect(() => {
+    if (stepped.current && !connectFirst) for (const key of AT_START) store.load(key, true);
+    stepped.current = !!connectFirst;
+  }, [connectFirst, store]);
 
   const root = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<Layout>('wide');

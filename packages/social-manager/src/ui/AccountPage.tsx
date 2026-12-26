@@ -7,6 +7,7 @@ import type { ComposeRequest } from './compose-request';
 import { useBarEnd, useManager, useManagerState } from './context';
 import { AccountAvatar, Button, cx, Icon, Picture, Skeleton, WaitNote } from './kit';
 import { NetworkLogo } from './NetworkLogo';
+import { useConnect } from './use-connect';
 
 export interface AccountPageProps {
   accountId: string;
@@ -38,6 +39,7 @@ function PostLink({ post, label, className, children }: { post: NetworkPost; lab
  */
 export function AccountPage({ accountId, onBack, onCompose }: AccountPageProps): ReactElement {
   const { store, strings, can, locale } = useManager();
+  const connect = useConnect();
   const barEnd = useBarEnd();
   const overview = useManagerState((state) => state.overview);
   const page = useManagerState((state) => state.pages[accountId]);
@@ -250,7 +252,7 @@ export function AccountPage({ accountId, onBack, onCompose }: AccountPageProps):
                 <h3>{account.problem || strings.signedOut(rules.name)}</h3>
                 <span className="sm-small">{strings.waitingForAccount(waiting)}</span>
               </div>
-              {can.connect ? <Button onClick={() => void store.connect(network)}>{strings.signInAgain}</Button> : null}
+              {can.connect ? <Button onClick={() => connect(network)}>{strings.signInAgain}</Button> : null}
             </div>
           ) : null}
           {page?.data?.note || !can.pages ? (

@@ -293,6 +293,28 @@ describe('a film handed to the composer before any account is connected', () => 
     expect(use.startFile).not.toHaveBeenCalled();
   });
 
+  it('goes on waiting, with the words of the host, when the host will not take it yet: nothing is marked as failed and nothing is lost', async () => {
+    const { use } = host();
+    use.startFile.mockRejectedValue(new ClientError('refused', 'Not yet.', { status: 401, problems: ['Sign in to save a draft.'] }));
+    const pane = await open(use);
+    fireEvent.change(within(pane).getByPlaceholderText('Write something'), { target: { value: 'A sage green wardrobe' } });
+    fireEvent.click(within(pane).getByRole('button', { name: 'Save draft' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    expect(screen.getByText('Sign in to save a draft.')).toBeTruthy();
+    expect(screen.queryByText(/could not be uploaded/)).toBeNull();
+    expect(use.saveDraft).not.toHaveBeenCalled();
+    expect(within(pane).getByText('film.mp4')).toBeTruthy();
+    expect((within(pane).getByPlaceholderText('Write something') as HTMLTextAreaElement).value).toBe('A sage green wardrobe');
+    // It is asked again the next time, so it was not given up.
+    fireEvent.click(within(pane).getByRole('button', { name: 'Save draft' }));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    expect(use.startFile).toHaveBeenCalledTimes(2);
+  });
+
   it('is not dropped by Save draft: it is uploaded then, and the person is asked to wait for it', async () => {
     const { use } = host();
     const pane = await open(use);

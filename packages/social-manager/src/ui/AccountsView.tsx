@@ -9,6 +9,7 @@ import type { ComposeRequest } from './compose-request';
 import { useBarEnd, useManager, useManagerState } from './context';
 import { AccountAvatar, Button, Icon, Skeleton, WaitNote } from './kit';
 import { NetworkLogo, tileColor } from './NetworkLogo';
+import { useConnect } from './use-connect';
 
 export interface AccountsViewProps {
   /** Left out, the rows are not links. */
@@ -27,7 +28,8 @@ export function takesWords(rules: NetworkRules, strings: Strings): string {
 
 /** The connected accounts, how many people follow each, and the networks still to connect. */
 export function AccountsView({ onOpenAccount, onCompose }: AccountsViewProps): ReactElement {
-  const { store, strings, can, locale, layout } = useManager();
+  const { store, strings, can, locale, layout, connectFirst } = useManager();
+  const connect = useConnect();
   const barEnd = useBarEnd();
   const overview = useManagerState((state) => state.overview);
   const posts = useManagerState((state) => state.posts.data);
@@ -161,7 +163,7 @@ export function AccountsView({ onOpenAccount, onCompose }: AccountsViewProps): R
                             {strings.connected}
                           </span>
                         ) : can.connect ? (
-                          <Button icon="again" onClick={(event) => (event.stopPropagation(), void store.connect(account.network))}>
+                          <Button icon="again" onClick={(event) => (event.stopPropagation(), connect(account.network))}>
                             {strings.signInAgain}
                           </Button>
                         ) : (
@@ -178,7 +180,11 @@ export function AccountsView({ onOpenAccount, onCompose }: AccountsViewProps): R
         ) : null}
         {!waiting && missing.length > 0 ? (
           <div className="sm-pad">
-            <h2 className="sm-section-title">{strings.notConnected}</h2>
+            <div className="sm-conn-head">
+              <h2 className="sm-section-title">{strings.notConnected}</h2>
+              {/* The host's own step comes once, above the networks, in place of a Connect on each of them. */}
+              {connectFirst && can.connect ? <Button onClick={connectFirst.onPress}>{connectFirst.label}</Button> : null}
+            </div>
             <ul className="sm-conn">
               {missing.map((network) => (
                 <li key={network.id}>
@@ -187,8 +193,8 @@ export function AccountsView({ onOpenAccount, onCompose }: AccountsViewProps): R
                     <h3>{nameOf(network.id)}</h3>
                     <span className="sm-small">{canConnect(network) ? takesWords(rulesFor(network.id), strings) : strings.notOpenYet}</span>
                   </div>
-                  {can.connect && canConnect(network) ? (
-                    <Button aria-label={`${strings.connect} ${nameOf(network.id)}`} onClick={() => void store.connect(network.id)}>
+                  {can.connect && !connectFirst && canConnect(network) ? (
+                    <Button aria-label={`${strings.connect} ${nameOf(network.id)}`} onClick={() => connect(network.id)}>
                       {strings.connect}
                     </Button>
                   ) : null}

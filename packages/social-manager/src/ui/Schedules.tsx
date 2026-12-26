@@ -123,6 +123,8 @@ export function Schedules({ onClose }: SchedulesProps): ReactElement {
   const list = schedules.data.filter((schedule) => !schedule.single);
   const waiting = isWaiting(schedules);
   const editing = form.id !== null && list.some((schedule) => schedule.id === form.id);
+  // A new schedule needs an account to post from. Until one is chosen the form can be filled in, and says what is missing.
+  const missing = editing || chosen.length > 0 ? null : ready.length === 0 ? strings.connectToPost : strings.chooseAccountFirst;
   const showForm = editing ? can.editSchedules : can.makeSchedules;
   useEffect(() => {
     if (schedules.state === 'idle') store.load('schedules');
@@ -219,9 +221,9 @@ export function Schedules({ onClose }: SchedulesProps): ReactElement {
               <span className="sm-spacer" />
             </>
           ) : (
-            <span className="sm-spacer sm-small">{strings.showsAtOnce}</span>
+            <span className="sm-spacer sm-small">{missing ?? strings.showsAtOnce}</span>
           )}
-          <Button primary busy={saving} onClick={() => void save()}>
+          <Button primary busy={saving} disabled={missing !== null} onClick={() => void save()}>
             {editing ? strings.saveSchedule : strings.addSchedule}
           </Button>
         </footer>

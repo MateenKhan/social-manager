@@ -153,6 +153,17 @@
 .sm-section-title {
   margin-bottom: 10px;
 }
+/* The heading of the networks still to connect, with the host's own step beside it. */
+.sm-conn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.sm-conn-head .sm-section-title {
+  margin: 0;
+}
 
 /* The page of one account. */
 .sm-head {
