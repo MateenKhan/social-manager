@@ -77,6 +77,34 @@ describe('loading', () => {
     stop();
   });
 
+  it('asks again for a post whose time has come, and not for one that is planned for later', async () => {
+    const ago = (seconds: number) => new Date(NOW.getTime() - seconds * 1000).toISOString();
+    const due = await started(fakeClient({ posts: [post('1', ago(5))] }));
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(due.client.listPosts).toHaveBeenCalledTimes(2);
+    due.stop();
+    const planned = await started(fakeClient({ posts: [post('1', later(1).toISOString())] }));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(planned.client.listPosts).toHaveBeenCalledTimes(1);
+    planned.stop();
+    const tryAgain = (at: string) => fakeClient({ posts: [post('1', ago(600), { targets: [target('ig', 'waiting', { nextTryAt: at })] })] });
+    const retried = await started(tryAgain(ago(1)));
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(retried.client.listPosts).toHaveBeenCalledTimes(2);
+    retried.stop();
+    const notYet = await started(tryAgain(new Date(NOW.getTime() + 300_000).toISOString()));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(notYet.client.listPosts).toHaveBeenCalledTimes(1);
+    notYet.stop();
+  });
+
+  it('stops asking for a waiting post that is more than an hour late', async () => {
+    const { client, stop } = await started(fakeClient({ posts: [post('1', new Date(NOW.getTime() - 3_700_000).toISOString())] }));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(client.listPosts).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
   it('leaves no listener or timer behind when it stops', async () => {
     const add = vi.spyOn(window, 'addEventListener');
     const remove = vi.spyOn(window, 'removeEventListener');

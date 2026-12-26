@@ -21,6 +21,21 @@ export type PostFilter = 'all' | 'waiting' | 'posted' | 'failed';
 const OPEN: readonly TargetStatus[] = ['waiting', 'paused'];
 const BUSY: readonly TargetStatus[] = ['sending', 'processing'];
 
+const LATE_MS = 3_600_000;
+
+/**
+ * True while a post is going out or about to: an account is sending, or one
+ * is waiting and its time has come. A post that is still waiting an hour
+ * after its time is held back by something, so asking for it stops.
+ */
+export function onItsWay(post: SocialPost, now: Date): boolean {
+  const due = (at: string | null | undefined) => {
+    const late = at ? now.getTime() - new Date(at).getTime() : Number.NaN;
+    return late >= 0 && late <= LATE_MS;
+  };
+  return post.targets.some((target) => BUSY.includes(target.status) || (target.status === 'waiting' && due(target.nextTryAt ?? post.publishAt)));
+}
+
 export function stateOf(post: SocialPost, schedules: readonly Schedule[] = []): PostState {
   const statuses = post.targets.map((target) => target.status);
   const live = statuses.filter((status) => status !== 'cancelled');

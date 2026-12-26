@@ -20,6 +20,7 @@ import { clockTime, fieldValue, localZone, minutesOfDay } from '../logic/time';
 import { defaultStrings, type Strings } from '../strings';
 import { type Abilities, abilitiesOf } from './abilities';
 import { rulesFor } from '../logic/networks';
+import { onItsWay } from '../logic/posts';
 import { needsLook } from '../logic/activity';
 import { failureOf, idle, isOffline, type LoadState, type Resource, runLoad, withDeadline } from './resource';
 
@@ -86,7 +87,6 @@ export interface ErrorContext {
 
 const UNDO_MS = 7000;
 const REFRESH_MS = 20_000;
-const BUSY = new Set(['sending', 'processing']);
 
 type ListKey = 'overview' | 'posts' | 'drafts' | 'schedules' | 'library' | 'attention' | 'activity' | 'notices';
 const AT_START = ['overview', 'posts', 'drafts', 'schedules', 'attention'] as const;
@@ -151,8 +151,8 @@ export class ManagerStore {
   start(): () => void {
     for (const key of AT_START) this.load(key);
     const refresh = setInterval(() => {
-      const busy = this.state.posts.data.some((post) => post.targets.some((target) => BUSY.has(target.status)));
-      if (busy) this.load('posts', true);
+      const now = this.now();
+      if (this.state.posts.data.some((post) => onItsWay(post, now))) this.load('posts', true);
     }, REFRESH_MS);
     // Back online: what failed is read again in view, the rest quietly behind what is on screen.
     const back = () => {
