@@ -127,6 +127,21 @@ describe('loading', () => {
     calm.stop();
   });
 
+  it('reads the accounts and Activity once more after the last post on its way has ended, then stops', async () => {
+    // The reads of one round go out side by side: the accounts may be answered just before the post ends, the posts just after.
+    const { client, stop } = await started(fakeClient({ posts: [post('1', later(-1).toISOString(), { targets: [target('ig', 'sending')] })] }));
+    client.listPosts.mockResolvedValue({ posts: [post('1', later(-1).toISOString(), { targets: [target('ig', 'failed')] })], next: null });
+    const attention = () => client.listActivity.mock.calls.filter((call) => call[0]?.needsLook === true).length;
+    expect([client.overview.mock.calls.length, attention()]).toEqual([1, 1]);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(client.listPosts).toHaveBeenCalledTimes(2);
+    expect([client.overview.mock.calls.length, attention()]).toEqual([3, 3]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(client.listPosts).toHaveBeenCalledTimes(2);
+    expect([client.overview.mock.calls.length, attention()]).toEqual([3, 3]);
+    stop();
+  });
+
   it('stops asking for a waiting post that is more than an hour late', async () => {
     const { client, stop } = await started(fakeClient({ posts: [post('1', new Date(NOW.getTime() - 3_700_000).toISOString())] }));
     await vi.advanceTimersByTimeAsync(60_000);

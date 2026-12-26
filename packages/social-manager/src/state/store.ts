@@ -104,6 +104,7 @@ export class ManagerStore {
   private readonly loads = new Map<string, () => void>();
   private readonly waitingDeletes = new Map<string, { timer: ReturnType<typeof setTimeout>; commit: () => void }>();
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  private moving = false;
   private toastId = 0;
 
   private get undoMs(): number {
@@ -153,6 +154,7 @@ export class ManagerStore {
     const refresh = setInterval(() => {
       const now = this.now();
       if (!this.state.posts.data.some((post) => onItsWay(post, now))) return;
+      this.moving = true;
       this.load('posts', true);
       // What a try ends in is an Activity entry too, and the bell counts it. A network may also have signed an account out.
       this.reloadActivity();
@@ -222,12 +224,28 @@ export class ManagerStore {
         },
         (result) => {
           this.loads.delete(key);
-          if ('data' in result) return this.patch(result.data);
+          if ('data' in result) {
+            this.patch(result.data);
+            if (key === 'posts') this.settle();
+            return;
+          }
           this.report(result.error, `load:${key}`);
           if (!silent()) this.patch({ [key]: { ...this.state[key], state: result.failure } });
         },
       ),
     );
+  }
+
+  /**
+   * The reads of one round go out side by side. In the round that finds the
+   * last post ended, the accounts and Activity may have been answered a moment
+   * before it did, so they are read once more.
+   */
+  private settle(): void {
+    if (!this.moving || this.state.posts.data.some((post) => onItsWay(post, this.now()))) return;
+    this.moving = false;
+    this.reloadActivity();
+    this.load('overview', true);
   }
 
   loadOlder(): void {
