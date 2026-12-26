@@ -2,15 +2,14 @@
 
 ## Reporting a problem
 
-Please do not open a public issue for a security problem.
+Please do not put the details of a security problem in a public issue.
 
-Report it through GitHub's private vulnerability reporting: open the
-**Security** tab of this repository and choose **Report a vulnerability**.
-Only the maintainers can read such a report.
+Open an issue that says only that you have found a security problem and
+which version you used. Leave out what it is and how to use it. A maintainer
+will answer there and agree with you on a private way to send the details.
 
-Say what you found, how to reproduce it, and which version you used. You
-will get an answer in the report itself. Once a fix is released, the report
-is published with credit to you, unless you ask otherwise.
+Once a fix is released, the changelog says what was fixed, with credit to
+you, unless you ask otherwise.
 
 Only the newest released version gets security fixes.
 
