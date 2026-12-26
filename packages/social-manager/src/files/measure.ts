@@ -128,6 +128,4 @@ export function measureFile(file: Blob, kind: MediaKind, mime: string, pdf?: Pdf
   return Promise.resolve(NOTHING);
 }
 
-export function freeAddress(address: string | null): void {
-  if (address?.startsWith('blob:')) URL.revokeObjectURL(address);
-}
+export { freeAddress } from './address';

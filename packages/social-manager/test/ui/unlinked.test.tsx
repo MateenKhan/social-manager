@@ -33,7 +33,7 @@ async function composer(use: object, more: object = {}) {
 const tile = (row: HTMLElement, network: string) => within(row).getByRole('button', { name: `Preview on ${network}. Not connected` });
 
 // A composer opened by itself is not known to the test library, so it is closed here.
-let alone: { close: () => void } | null = null;
+let alone: ReturnType<typeof openComposer> | null = null;
 
 beforeEach(() => window.localStorage.clear());
 afterEach(() => {
@@ -222,6 +222,31 @@ describe('a film handed to the composer before any account is connected', () => 
     });
     expect(use.startFile).toHaveBeenCalledTimes(1);
     expect(use.uploadFile).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the step of the host away while it stays open, with the words and the film kept', async () => {
+    const { use } = host();
+    const onPress = vi.fn();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    await act(async () => {
+      alone = openComposer({ client: use as never, now, locale: 'en-GB', layout: 'wide', storageKey: null, files: [film()], connectFirst: { label: 'Sign in to connect', onPress } });
+    });
+    const words = (await screen.findByPlaceholderText('Write something')) as HTMLTextAreaElement;
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(11_000);
+    });
+    const pane = words.closest('[role="dialog"]') as HTMLElement;
+    fireEvent.change(words, { target: { value: 'Written before signing in' } });
+    expect(within(pane).getByRole('button', { name: 'Sign in to connect' })).toBeTruthy();
+    expect(within(pane).queryByRole('button', { name: 'Connect Instagram' })).toBeNull();
+    await act(async () => {
+      alone?.update({ connectFirst: undefined });
+    });
+    expect(within(pane).queryByRole('button', { name: 'Sign in to connect' })).toBeNull();
+    expect(within(pane).getByRole('button', { name: 'Connect Instagram' })).toBeTruthy();
+    expect(words.isConnected).toBe(true);
+    expect(words.value).toBe('Written before signing in');
+    expect(within(pane).getByText('film.mp4')).toBeTruthy();
   });
 
   it('still shows on a network while the networks load, and beside the retry when they could not be read', async () => {

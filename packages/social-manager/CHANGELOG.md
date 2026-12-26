@@ -26,12 +26,19 @@ The composer is useful before any account is connected.
   is chosen. Save draft uploads it first, so a draft never loses it.
 - Post now and Add to plan say in one line why they cannot be pressed yet.
 - The demo opens with nothing connected at `?start=empty`.
+- The code that measures a file and the code that sends it are fetched with
+  the first file, not with the form, so the composer entry stays inside its
+  size budget.
 
 ### For the host
 
 - `SocialNetwork.ready` is new and optional.
 - `ManagerStore.connect(network, tab)` takes the tab to open the login in.
 - `DraftFile.state` has a new value, `held`.
+- `openComposer` answers a handle with `update(next)` beside `close()`. It
+  changes what the open composer was given, for example
+  `update({ connectFirst: undefined })` once the person has signed in.
+- The types `ConnectFirst` and `ComposerHandle` are exported.
 
 ## 0.1.0
 

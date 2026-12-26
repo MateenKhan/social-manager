@@ -67,7 +67,7 @@ import { openComposer } from '@jugaaadi/social-manager/composer';
 import '@jugaaadi/social-manager/styles.css';
 
 const composer = openComposer({ client, files: [file], onDone: (outcome, posts) => console.log(outcome, posts) });
-// composer.close() takes it away again.
+// composer.close() takes it away again. composer.update({ ... }) changes what it was given.
 ```
 
 When the form closes after sending, what it said ("Sending to 2 accounts", or
@@ -96,7 +96,15 @@ plan say in one line why they wait.
 ```
 
   `onPress` runs in the press itself, so it may open a new tab. The accounts
-  are read again when the person comes back to the page.
+  are read again when the person comes back to the page. A composer opened
+  with `openComposer` is told by its handle when that step is no longer
+  needed, and keeps everything written in it:
+
+```ts
+const composer = openComposer({ client, files: [film], connectFirst: { label: 'Sign in to connect', onPress: openSignIn } });
+// later, once the person has signed in:
+composer.update({ connectFirst: undefined });
+```
 - **A network that is not set up.** `overview()` may answer a network with
   `ready: false`. It reads "Not open yet" and has no Connect, like one with
   `open: false`. A missing `ready` means it is set up.

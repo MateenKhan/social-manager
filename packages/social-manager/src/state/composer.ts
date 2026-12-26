@@ -1,6 +1,7 @@
 import { type Board, ClientError, type MediaFile, type PostingRules, type ScheduleInput, type SocialAccount, type SocialPost, type TargetOptions } from '../client/types';
-import { freeAddress, measureFile, type PdfLoader } from '../files/measure';
-import { isAbort, putBytes } from '../files/upload';
+import { freeAddress } from '../files/address';
+import type { PdfLoader } from '../files/measure';
+import { isAbort } from '../files/abort';
 import {
   type ComposerDraft,
   type DraftFile,
@@ -33,6 +34,9 @@ import { type RepeatPreset, sentenceOf } from '../logic/schedule';
 import { dateOfField } from '../logic/time';
 import { idle, type Resource, withDeadline } from './resource';
 import type { ManagerStore } from './store';
+
+// The code that reads a file's size and length is fetched once, with the first file, not with the form.
+let measuring: typeof import('../files/measure') | undefined;
 
 export interface ComposerState {
   draft: ComposerDraft;
@@ -405,7 +409,8 @@ export class ComposerStore {
     this.uploads.set(key, control);
     try {
       if (entry.preview === null && entry.source === null) {
-        const measured = await measureFile(source, entry.kind, entry.mime, this.options.pdf);
+        measuring ??= await import('../files/measure');
+        const measured = await measuring.measureFile(source, entry.kind, entry.mime, this.options.pdf);
         if (control.signal.aborted) return freeAddress(measured.preview), freeAddress(measured.source);
         this.setFile(key, measured);
       }
@@ -417,7 +422,7 @@ export class ComposerStore {
       );
       const progress = { onProgress: (share: number) => this.setFile(key, { progress: Math.min(0.99, share) }), signal: control.signal };
       if (client.uploadFile) await client.uploadFile(upload, source, progress);
-      else await putBytes(upload.uploadUrl, source, now.mime, progress);
+      else await (await import('../files/upload')).putBytes(upload.uploadUrl, source, now.mime, progress);
       const stored: MediaFile = client.finishFile ? await withDeadline(client.finishFile(upload.file.id)) : upload.file;
       this.setFile(key, { state: 'done', progress: 1, stored });
     } catch (error) {
