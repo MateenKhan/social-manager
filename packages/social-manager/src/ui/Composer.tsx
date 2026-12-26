@@ -39,7 +39,9 @@ const KNOWN: readonly SocialNetwork[] = NETWORK_ORDER.map((id) => ({ id, open: f
  * that network draws it, and is connected from here without leaving the form.
  */
 export function Composer({ request, onClose, onDone }: ComposerProps): ReactElement {
-  const { store, strings, can, pdf, storageKey, connectFirst, ownLogin } = useManager();
+  const { store, strings, can, pdf, storageKey, connectFirst, ownLogin, layout } = useManager();
+  // On a phone the preview lies below the form. It puts a button here that brings it into sight.
+  const [peek, setPeek] = useState<HTMLElement | null>(null);
   const overview = useManagerState((state) => state.overview);
   const latest = useRef({ onClose, onDone });
   latest.current = { onClose, onDone };
@@ -158,6 +160,7 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
       <header>
         <h2>{editing ? strings.editPost : strings.newPost}</h2>
         <span className="sm-spacer" />
+        {layout === 'phone' ? <span className="sm-peek" ref={setPeek} /> : null}
         {can.drafts && draft.draftId ? (
           <Button
             quiet
@@ -292,9 +295,9 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
             </div>
           ) : null}
           {tile ? (
-            <LazyPreview network={tile.id} name={strings.yourName} text={draft.text} title={draft.title} kind={draft.kind} files={draft.files} placeholder={strings.yourWords} strings={strings} />
+            <LazyPreview network={tile.id} name={strings.yourName} text={draft.text} title={draft.title} kind={draft.kind} files={draft.files} placeholder={strings.yourWords} strings={strings} peek={peek} />
           ) : seen ? (
-            <LazyPreview network={seen.network} name={seen.name} handle={seen.handle} picture={seen.picture} text={draft.text} title={draft.title} kind={draft.kind} files={draft.files} placeholder={strings.yourWords} strings={strings} />
+            <LazyPreview network={seen.network} name={seen.name} handle={seen.handle} picture={seen.picture} text={draft.text} title={draft.title} kind={draft.kind} files={draft.files} placeholder={strings.yourWords} strings={strings} peek={peek} />
           ) : (
             <p className="sm-small sm-empty-view">{strings.chooseAccount}</p>
           )}

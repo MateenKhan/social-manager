@@ -88,6 +88,14 @@ plan say in one line why they wait.
   `navigate` of your own, that is used in place of the new tab.
 - **A file is not uploaded before an account is chosen.** It is measured
   and shown from the device at once.
+- **The preview does not cut the film.** A picture or video is shown in the
+  shape the network gives it: a wide video on YouTube as an ordinary 16:9
+  video, a reel or a TikTok whole inside the tall screen, the others in the
+  file's own shape. Pass `width` and `height` with a file when you know
+  them; without them the size is read once the file has loaded.
+- **On a phone the preview is one press away.** It lies below the form
+  there, so the header has an eye button that brings it into sight, and the
+  top of the form back.
 - **A step of your own first.** If a person must sign in to your site
   before connecting, pass `connectFirst`:
 

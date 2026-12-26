@@ -430,6 +430,21 @@
   width: 28px;
   height: 28px;
 }
+/* Under a video: its title, in two lines at most, and the name. */
+.sm-mock-who.is-under {
+  align-items: flex-start;
+}
+.sm-mock-who.is-under > div {
+  min-width: 0;
+}
+.sm-mock-who.is-under b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  margin-bottom: 2px;
+}
 .sm-mock-words {
   padding: 4px 11px 11px;
   overflow-wrap: anywhere;
@@ -473,6 +488,22 @@
   height: 100%;
   object-fit: cover;
   display: block;
+}
+/* Holds the button that brings the preview into sight. It takes no room of its own. */
+.sm-peek {
+  display: contents;
+}
+/* The whole picture or video shows, with dark bands where its shape is not the box's. */
+.sm-media.is-whole {
+  background: #000;
+}
+.sm-media.is-whole .sm-pic,
+.sm-media.is-whole video {
+  object-fit: contain;
+}
+.sm-media.is-whole .sm-pic.is-ok,
+.sm-media.is-whole .sm-pic.is-seen {
+  background: none;
 }
 .sm-play {
   position: absolute;

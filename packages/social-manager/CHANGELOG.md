@@ -25,6 +25,15 @@ The composer is useful before any account is connected.
 - A file is measured and shown at once, and uploaded only when an account
   is chosen. Save draft uploads it first, so a draft never loses it.
 - Post now and Add to plan say in one line why they cannot be pressed yet.
+- The preview no longer cuts a picture or video where the network would not.
+  A wide video on YouTube is an ordinary 16:9 video with its title and the
+  name under it; a tall or square one is a Short. A reel and a TikTok keep
+  the tall screen and show the whole video in it, with dark bands round a
+  wide one. The other networks keep the file's own shape, and show a very
+  tall one whole in a box that is less tall. One photo keeps its shape too;
+  Instagram cuts it only outside 4:5 to 1.91:1, as Instagram does.
+- On a phone an eye button in the composer's header brings the preview into
+  sight, and the top of the form back when it is pressed again.
 - The demo opens with nothing connected at `?start=empty`.
 - The code that measures a file and the code that sends it are fetched with
   the first file, not with the form, so the composer entry stays inside its
@@ -35,6 +44,10 @@ The composer is useful before any account is connected.
 - `SocialNetwork.ready` is new and optional.
 - `ManagerStore.connect(network, tab)` takes the tab to open the login in.
 - `DraftFile.state` has a new value, `held`.
+- `PreviewFile` takes an optional `width` and `height`. Without them the
+  size is read from the picture or video once it has loaded.
+- `NetworkPreview` takes an optional `peek`: an element outside it where it
+  draws the button that brings it into sight.
 - `openComposer` answers a handle with `update(next)` beside `close()`. It
   changes what the open composer was given, for example
   `update({ connectFirst: undefined })` once the person has signed in.
