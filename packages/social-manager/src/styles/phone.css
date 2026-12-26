@@ -150,6 +150,7 @@
   gap: 14px;
 }
 .sm-root[data-sm-layout='phone'] .sm-pick button .sm-avatar,
+.sm-root[data-sm-layout='phone'] .sm-pick button.is-tile .sm-logo,
 .sm-root[data-sm-layout='phone'] .sm-pick-skel {
   width: 44px;
   height: 44px;

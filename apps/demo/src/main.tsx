@@ -19,7 +19,7 @@ const EVERY_EXTRA = { retime: true, edit: true, drafts: true, files: true, activ
 const NETS = { fast: { delay: 250, offline: false }, slow: { delay: 4000, offline: false }, offline: { delay: 250, offline: true } } as const;
 
 function Demo() {
-  const sample = useMemo(() => (api ? null : createDemoClient({ many: Number(query.get('many')) || 0 })), []);
+  const sample = useMemo(() => (api ? null : createDemoClient({ many: Number(query.get('many')) || 0, empty: query.get('start') === 'empty' })), []);
   const client = useMemo(() => sample ?? createFetchClient({ baseUrl: api ?? '', extras: EVERY_EXTRA }), [sample]);
   const [theme, setTheme] = useState<Theme>(startTheme);
   const [net, setNet] = useState<keyof typeof NETS>(startNet);

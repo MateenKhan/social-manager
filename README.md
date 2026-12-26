@@ -74,6 +74,33 @@ When the form closes after sending, what it said ("Sending to 2 accounts", or
 a plan with its Undo) stays at the bottom of the page until it has gone.
 `onClose` is called after that, so a container given to it can be removed there.
 
+### Before any account is connected
+
+The composer can be opened by a person who has connected nothing yet. Each
+network your server offers shows as a tile in its colour. Pressing a tile
+shows the post the way that network draws it. Nothing is posted to a tile.
+The day, the time and the repeat can all be set, and Post now and Add to
+plan say in one line why they wait.
+
+- **Connect does not leave the page.** The login opens in a new tab, and
+  the accounts are read again when the person comes back. The new account is
+  chosen, with the words, the file and the time kept. If you pass a
+  `navigate` of your own, that is used in place of the new tab.
+- **A file is not uploaded before an account is chosen.** It is measured
+  and shown from the device at once.
+- **A step of your own first.** If a person must sign in to your site
+  before connecting, pass `connectFirst`:
+
+```tsx
+<SocialManager client={client} connectFirst={signedIn ? undefined : { label: 'Sign in to connect', onPress: openSignIn }} />
+```
+
+  `onPress` runs in the press itself, so it may open a new tab. The accounts
+  are read again when the person comes back to the page.
+- **A network that is not set up.** `overview()` may answer a network with
+  `ready: false`. It reads "Not open yet" and has no Connect, like one with
+  `open: false`. A missing `ready` means it is set up.
+
 ### Unfinished posts on a site with sign-in
 
 An unfinished post is kept in the browser, under `storageKey`. That is per
@@ -298,6 +325,8 @@ lives in the page. Its pictures and its short film are drawings made by
 To see the same screens against your own server, serve the plain HTTP form
 on the same site as the demo and add its path to the address:
 `?api=/api/social`.
+
+`?start=empty` opens the demo as a person who has connected nothing yet.
 
 ## Development
 

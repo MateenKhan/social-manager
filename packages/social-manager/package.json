@@ -1,6 +1,6 @@
 {
   "name": "@jugaaadi/social-manager",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React screens for planning and posting to social networks: a week board, a composer with previews, schedules, a posts table and account pages. Bring your own server.",
   "license": "MIT",
   "author": "jugaaadi",

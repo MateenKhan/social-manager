@@ -6,6 +6,14 @@ import type { Strings } from '../strings';
 
 export type Layout = 'wide' | 'narrow' | 'phone';
 
+/** A step the host asks for before an account can be connected, such as signing in to the host itself. */
+export interface ConnectFirst {
+  /** The words on the button, for example "Sign in to connect". */
+  label: string;
+  /** Called in the press itself, so the host may open a new tab from it. */
+  onPress: () => void;
+}
+
 export interface ManagerContextValue {
   store: ManagerStore;
   strings: Strings;
@@ -14,6 +22,9 @@ export interface ManagerContextValue {
   locale: string | undefined;
   pdf: PdfLoader | undefined;
   storageKey: string | null | undefined;
+  connectFirst: ConnectFirst | undefined;
+  /** True when the host opens a network's login itself, through `navigate`, and the page stays. */
+  ownLogin: boolean;
 }
 
 const ManagerContext = createContext<ManagerContextValue | null>(null);

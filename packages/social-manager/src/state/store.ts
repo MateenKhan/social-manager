@@ -760,20 +760,21 @@ export class ManagerStore {
     }
   }
 
-  async connect(network: NetworkId): Promise<void> {
-    const connect = this.client.connect?.bind(this.client);
-    if (!connect) return;
+  async connect(network: NetworkId, tab?: Window): Promise<void> {
+    if (!this.client.connect) return;
     const here = typeof window === 'undefined' ? '/' : window.location.pathname + window.location.search;
     try {
-      const { url } = await withDeadline(connect(network, this.options.returnTo ?? here));
+      const { url } = await withDeadline(this.client.connect(network, this.options.returnTo ?? here));
       const safe = safeUrl(url);
       if (!safe) throw new ClientError('failed', 'The login address is not an https address.');
+      if (tab) return (tab.opener = null), tab.location.replace(safe); // The login goes to a tab the caller opened in the press itself, and this page stays.
       if (!this.options.navigate) return window.location.assign(safe);
       await this.options.navigate(safe);
       this.load('overview', true);
       this.load('posts', true);
       this.reloadActivity();
     } catch (error) {
+      tab?.close();
       this.failed(error, 'connect');
     }
   }

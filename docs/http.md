@@ -75,6 +75,8 @@ These are always used.
 
 - `available: false` shows the screen with nothing to connect.
 - A network with `open: false` is listed but cannot be connected yet.
+- A network may also carry `ready: false`: it is offered, but its login is
+  not set up yet. It is shown the same way. Left out, it counts as ready.
 - `ready: false`, or a `problem` sentence, marks an account that must be
   signed in again.
 - `url` is the account's own page on the network. With it the screens can

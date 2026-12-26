@@ -1,7 +1,7 @@
 import { type CSSProperties, type ReactElement, useMemo } from 'react';
 import type { NetworkId, SocialAccount } from '../client/types';
 import { compactNumber } from '../logic/format';
-import { type NetworkRules, rulesFor } from '../logic/networks';
+import { canConnect, type NetworkRules, rulesFor } from '../logic/networks';
 import { waitingFor } from '../logic/posts';
 import { isWaiting } from '../state/resource';
 import type { Strings } from '../strings';
@@ -185,9 +185,9 @@ export function AccountsView({ onOpenAccount, onCompose }: AccountsViewProps): R
                   <NetworkLogo network={network.id} size="g" />
                   <div>
                     <h3>{nameOf(network.id)}</h3>
-                    <span className="sm-small">{network.open ? takesWords(rulesFor(network.id), strings) : strings.notOpenYet}</span>
+                    <span className="sm-small">{canConnect(network) ? takesWords(rulesFor(network.id), strings) : strings.notOpenYet}</span>
                   </div>
-                  {can.connect && network.open ? (
+                  {can.connect && canConnect(network) ? (
                     <Button aria-label={`${strings.connect} ${nameOf(network.id)}`} onClick={() => void store.connect(network.id)}>
                       {strings.connect}
                     </Button>

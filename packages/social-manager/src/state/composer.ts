@@ -220,7 +220,9 @@ export class ComposerStore {
     const chosen = draft.accountIds.includes(accountId);
     const accountIds = chosen ? draft.accountIds.filter((id) => id !== accountId) : [...draft.accountIds, accountId];
     this.patch({ draft: this.withDefaults({ ...draft, accountIds }), see: chosen ? this.state.see : accountId });
-    if (!chosen) this.askNetwork(accountId);
+    if (chosen) return;
+    this.askNetwork(accountId);
+    this.sendHeld();
   }
 
   /** Asks the host what an account allows and which boards it has, when its network needs that. */
@@ -299,6 +301,7 @@ export class ComposerStore {
     if (accountIds.length === 0) return;
     this.patch({ draft: this.withDefaults({ ...draft, accountIds }) }, false);
     for (const id of accountIds) this.askNetwork(id);
+    this.sendHeld();
   }
 
   /** Puts "#" where the person is writing. */
@@ -378,13 +381,22 @@ export class ComposerStore {
     this.patch({ draft: { ...this.state.draft, files: [...this.state.draft.files, fileOfStored(stored)] } });
   }
 
+  /** Files that waited for an account are uploaded now that the post has somewhere to go. */
+  private sendHeld(): void {
+    for (const file of this.state.draft.files) {
+      if (file.state !== 'held') continue;
+      this.setFile(file.key, { state: 'uploading', progress: 0 });
+      void this.sendFile(file.key, true);
+    }
+  }
+
   retryFile(key: string): void {
     if (!this.sources.has(key)) return;
     this.setFile(key, { state: 'uploading', progress: 0 });
     void this.sendFile(key);
   }
 
-  private async sendFile(key: string): Promise<void> {
+  private async sendFile(key: string, wanted = false): Promise<void> {
     const source = this.sources.get(key);
     const entry = this.state.draft.files.find((file) => file.key === key);
     const { client } = this.manager;
@@ -397,6 +409,8 @@ export class ComposerStore {
         if (control.signal.aborted) return freeAddress(measured.preview), freeAddress(measured.source);
         this.setFile(key, measured);
       }
+      // Nothing leaves the device before an account is chosen: the file is shown from here and waits.
+      if (!wanted && this.state.draft.accountIds.length === 0) return this.setFile(key, { state: 'held' });
       const now = this.state.draft.files.find((file) => file.key === key) ?? entry;
       const upload = await withDeadline(
         client.startFile({ name: now.name, mime: now.mime, size: now.size, kind: now.kind, width: now.width, height: now.height, seconds: now.seconds, pages: now.pages }),
@@ -589,7 +603,10 @@ export class ComposerStore {
     // Only a file that has arrived is in a draft. Saving over one that has not would drop it without a word.
     const { files } = this.state.draft;
     const failed = files.find((file) => file.state === 'failed');
-    const waiting = files.some((file) => file.state === 'uploading') ? manager.strings.problem.uploading : failed ? manager.strings.fileNotSaved(failed.name) : null;
+    // One that waited for an account is uploaded now, and the person is asked to wait for it.
+    const held = files.some((file) => file.state === 'held');
+    if (held) this.sendHeld();
+    const waiting = held || files.some((file) => file.state === 'uploading') ? manager.strings.problem.uploading : failed ? manager.strings.fileNotSaved(failed.name) : null;
     if (waiting) return manager.say(waiting, { tone: 'bad' }), false;
     const input = savedOfDraft(this.state.draft);
     // A host refuses a draft that holds nothing.

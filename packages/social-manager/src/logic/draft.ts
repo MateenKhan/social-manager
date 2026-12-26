@@ -19,7 +19,8 @@ export interface DraftFile {
   height: number | null;
   seconds: number | null;
   pages: number | null;
-  state: 'uploading' | 'done' | 'failed';
+  /** `held` is measured and shown, and waits for an account before it is uploaded. */
+  state: 'held' | 'uploading' | 'done' | 'failed';
   /** 0 to 1 */
   progress: number;
   stored: MediaFile | null;

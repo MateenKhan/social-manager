@@ -55,6 +55,16 @@ describe('signing in again in the demo', () => {
   beforeEach(() => vi.stubGlobal('navigator', { onLine: true }));
   afterEach(() => vi.unstubAllGlobals());
 
+  it('can start with nothing connected, and an account is there once its network is connected', async () => {
+    const client = createDemoClient({ now: MOMENTS[20], empty: true });
+    const before = await client.overview();
+    expect(before.accounts).toEqual([]);
+    expect(before.networks.length).toBe(9);
+    expect((await client.listPosts({})).posts).toEqual([]);
+    client.finishConnect((await client.connect?.('instagram', '/'))?.url ?? '');
+    expect((await client.overview()).accounts.map((account) => account.network)).toEqual(['instagram']);
+  });
+
   it('makes the account ready and sends nothing: the post that did not go out waits for Send again', async () => {
     const client = createDemoClient({ now: MOMENTS[20] });
     const failedOnes = async () => (await client.listPosts({})).posts.flatMap((post) => post.targets.filter((target) => target.status === 'failed').map((target) => `${post.id} ${target.accountId}`));

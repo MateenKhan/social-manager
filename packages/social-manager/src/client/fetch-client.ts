@@ -249,7 +249,7 @@ export function createFetchClient(options: FetchClientOptions): SocialClient {
     async overview(signal) {
       const raw = await call('GET', '/my', undefined, signal);
       if (raw.available !== true) return { networks: [], accounts: [] };
-      const networks: SocialNetwork[] = rows(raw.networks).map((network) => ({ id: String(network.id ?? ''), open: network.open === true }));
+      const networks: SocialNetwork[] = rows(raw.networks).map((network) => ({ id: String(network.id ?? ''), open: network.open === true, ready: network.ready !== false }));
       const accounts: SocialAccount[] = rows(raw.accounts).map((account) => ({
         id: String(account.id ?? ''),
         network: String(account.network ?? ''),

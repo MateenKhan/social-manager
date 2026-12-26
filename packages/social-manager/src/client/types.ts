@@ -13,6 +13,8 @@ export interface SocialNetwork {
   id: NetworkId;
   /** False when the host does not offer this network yet. It is listed as "Not open yet" and cannot be connected. */
   open: boolean;
+  /** False when the host offers the network but has not finished setting it up, so a login would fail. It is listed as "Not open yet" too. Missing means true. */
+  ready?: boolean;
 }
 
 export interface SocialAccount {

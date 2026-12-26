@@ -4,7 +4,7 @@ import type { PdfLoader } from '../files/measure';
 import { type ErrorContext, ManagerStore } from '../state/store';
 import { mergeStrings, type StringOverrides } from '../strings';
 import { Boundary } from './Boundary';
-import { type Layout, ManagerProvider, useManager, useManagerState } from './context';
+import { type ConnectFirst, type Layout, ManagerProvider, useManager, useManagerState } from './context';
 import { cx } from './kit';
 import { ToastArea } from './Toast';
 
@@ -26,7 +26,9 @@ export interface SocialProviderProps {
   /**
    * Opens a network's login page. Defaults to leaving for it in the same tab.
    * A host that signs in without leaving the page answers a promise that ends
-   * when that is done; the accounts are then read again.
+   * when that is done; the accounts are then read again. Without it, a login
+   * started from the composer opens in a new tab, so the post being written
+   * stays.
    */
   navigate?: (url: string) => void | Promise<void>;
   /** Gives the composer page counts and a first-page picture for PDF files: `() => import('pdfjs-dist')`. */
@@ -39,6 +41,12 @@ export interface SocialProviderProps {
    * key serves everybody, which is right only without sign-in.
    */
   storageKey?: string | null;
+  /**
+   * A step the person must take before an account can be connected, such as
+   * signing in to the host. While it is given, the composer shows a button
+   * with its label in place of Connect. Leave it out once connecting works.
+   */
+  connectFirst?: ConnectFirst;
   /** Fixes the layout. Left out, the screen measures the box it is put in. */
   layout?: Layout;
   /**
@@ -78,7 +86,7 @@ export function layoutFor(width: number, height: number, coarse: boolean): Layou
  * wraps them in it.
  */
 export function SocialProvider(props: SocialProviderProps): ReactElement {
-  const { client, theme = 'auto', strings: overrides, locale, timeZone, returnTo, navigate, pdf, storageKey, layout: fixedLayout, now, onError, className, style, children } = props;
+  const { client, theme = 'auto', strings: overrides, locale, timeZone, returnTo, navigate, pdf, storageKey, connectFirst, layout: fixedLayout, now, onError, className, style, children } = props;
   const strings = useMemo(() => mergeStrings(overrides), [overrides]);
   const options = useRef({ returnTo, navigate, onError });
   options.current = { returnTo, navigate, onError };
@@ -121,7 +129,8 @@ export function SocialProvider(props: SocialProviderProps): ReactElement {
   const isOnline = () => store.getState().online;
   const online = useSyncExternalStore(store.subscribe, isOnline, isOnline);
 
-  const value = useMemo(() => ({ store, strings, can: store.can, layout, locale, pdf, storageKey }), [store, strings, layout, locale, pdf, storageKey]);
+  const ownLogin = !!navigate;
+  const value = useMemo(() => ({ store, strings, can: store.can, layout, locale, pdf, storageKey, connectFirst, ownLogin }), [store, strings, layout, locale, pdf, storageKey, connectFirst, ownLogin]);
   return (
     <div ref={root} className={cx('sm-root', !online && 'is-offline', className)} data-sm-theme={theme === 'auto' ? undefined : theme} data-sm-layout={layout} style={style}>
       <ManagerProvider value={value}>

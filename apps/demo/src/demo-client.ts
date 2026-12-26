@@ -237,9 +237,11 @@ function wallOf(network: NetworkId, from: number, to: number, now: Date): Networ
   });
 }
 
-export function createDemoClient(options: { many?: number; now?: Date } = {}): DemoClient {
+export function createDemoClient(options: { many?: number; now?: Date; empty?: boolean } = {}): DemoClient {
   const start = options.now ?? new Date();
   const data = sampleData(options.many ?? 0, start);
+  // A person who has connected nothing yet: every network is offered and nothing else is there.
+  if (options.empty) Object.assign(data, { accounts: [], posts: [], schedules: [], drafts: [], activity: [] });
   const net = { delay: 250, offline: false };
   const blobs = new Map<string, string>();
   let made = 0;

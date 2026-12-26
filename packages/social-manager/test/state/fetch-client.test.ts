@@ -22,8 +22,14 @@ describe('the plain HTTP client', () => {
     );
     const overview = await client.overview();
     expect(calls[0]).toMatchObject({ url: '/api/social/my', method: 'GET' });
-    expect(overview.networks).toEqual([{ id: 'instagram', open: true }, { id: 'x', open: false }]);
+    // A network that says nothing about being set up counts as set up.
+    expect(overview.networks).toEqual([{ id: 'instagram', open: true, ready: true }, { id: 'x', open: false, ready: true }]);
     expect(overview.accounts[0]).toMatchObject({ id: 'a1', ready: false, problem: 'Signed out', followers: null });
+  });
+
+  it('reads whether a network is set up, so a login that would fail is not offered', async () => {
+    const { client } = clientWith(() => json({ available: true, networks: [{ id: 'instagram', open: true, ready: false }, { id: 'youtube', open: true, ready: true }], accounts: [] }));
+    expect((await client.overview()).networks).toEqual([{ id: 'instagram', open: true, ready: false }, { id: 'youtube', open: true, ready: true }]);
   });
 
   it('answers nothing to connect when the host says the feature is closed', async () => {

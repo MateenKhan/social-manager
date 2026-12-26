@@ -1,6 +1,6 @@
 import { type ClipboardEvent, type ReactElement, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { SocialPost } from '../client/types';
-import { counterFor, type PostKind, rulesFor } from '../logic/networks';
+import type { SocialNetwork, SocialPost } from '../client/types';
+import { canConnect, counterFor, NETWORK_ORDER, type PostKind, rulesFor } from '../logic/networks';
 import { type ComposerOutcome, ComposerStore } from '../state/composer';
 import { isWaiting } from '../state/resource';
 import type { ComposeRequest } from './compose-request';
@@ -8,7 +8,7 @@ import { ComposerFiles } from './ComposerFiles';
 import { ComposerRepeat, ComposerSettings } from './ComposerSettings';
 import { useManager, useManagerState } from './context';
 import type { IconName } from './icons';
-import { AccountAvatar, Button, cx, Icon, Skeleton } from './kit';
+import { AccountAvatar, Button, cx, Icon, Skeleton, WaitNote } from './kit';
 import { LazyPreview } from './lazy-parts';
 import { NetworkLogo } from './NetworkLogo';
 import { Pane } from './Pane';
@@ -28,13 +28,18 @@ const KINDS: readonly { kind: PostKind; icon: IconName; word: 'kindPhoto' | 'kin
   { kind: 'text', icon: 'text', word: 'kindText' },
 ];
 
+/** When the host names no network, the known ones still show how a post looks. None of them can be connected. */
+const KNOWN: readonly SocialNetwork[] = NETWORK_ORDER.map((id) => ({ id, open: false }));
+
 /**
  * Writing a post: the accounts it goes to, the words, the files, what each
  * network asks, how it repeats and when it goes out, with a preview for each
  * network beside it. What is typed is kept in the browser until it is sent.
+ * A network with no account yet is offered as a tile: it shows the post as
+ * that network draws it, and is connected from here without leaving the form.
  */
 export function Composer({ request, onClose, onDone }: ComposerProps): ReactElement {
-  const { store, strings, can, pdf, storageKey } = useManager();
+  const { store, strings, can, pdf, storageKey, connectFirst, ownLogin } = useManager();
   const overview = useManagerState((state) => state.overview);
   const latest = useRef({ onClose, onDone });
   latest.current = { onClose, onDone };
@@ -58,6 +63,9 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
   const caret = useRef<number | null>(null);
   const [pressed, setPressed] = useState<'plan' | 'now' | 'draft' | null>(null);
   const reasons = useRef<HTMLUListElement>(null);
+  // Set once the person has left for a login: the accounts are read again each time they come back to this tab.
+  const away = useRef(false);
+  const linking = useRef<{ network: string; known: readonly string[] } | null>(null);
 
   // Development mode mounts everything twice. The composer is let go only if it is not taken up again at once.
   const mounts = useRef(0);
@@ -89,11 +97,45 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
   const { draft } = state;
   const editing = draft.postId !== null;
   const repeats = !editing && draft.preset !== 'once';
-  const accounts = overview.data.accounts;
+  const waiting = isWaiting(overview);
+  const { accounts, networks: named } = overview.data;
   const chosen = useMemo(() => draft.accountIds.flatMap((id) => accounts.filter((account) => account.id === id)), [draft.accountIds, accounts]);
-  const networks = chosen.map((account) => account.network);
+  const tiles = useMemo(() => {
+    const free = named.filter((network) => !accounts.some((account) => account.network === network.id));
+    return free.length > 0 || accounts.length > 0 ? free : KNOWN;
+  }, [named, accounts]);
+  // A tile is looked at, never posted to. With no account chosen the first one that takes this kind of post shows, so the preview is never empty.
+  const tile = tiles.find((network) => `~${network.id}` === state.see) ?? (chosen.length === 0 ? (tiles.find((network) => rulesFor(network.id).kinds.includes(draft.kind)) ?? tiles[0]) : undefined);
+  const tileName = tile ? rulesFor(tile.id).name : '';
+  const networks = chosen.length > 0 ? chosen.map((account) => account.network) : tile ? [tile.id] : [];
   const counter = counterFor(networks, draft.text);
-  const seen = chosen.find((account) => account.id === state.see) ?? chosen[0];
+  const seen = tile ? undefined : (chosen.find((account) => account.id === state.see) ?? chosen[0]);
+  useEffect(() => {
+    const back = () => (away.current && document.visibilityState === 'visible' ? store.load('overview', true) : undefined);
+    window.addEventListener('focus', back);
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      window.removeEventListener('focus', back);
+      document.removeEventListener('visibilitychange', back);
+    };
+  }, [store]);
+  // The account that was connected in the other tab is chosen, with everything written here kept.
+  useEffect(() => {
+    const asked = linking.current;
+    const fresh = asked ? accounts.find((account) => account.network === asked.network && !asked.known.includes(account.id)) : undefined;
+    if (!fresh) return;
+    linking.current = null;
+    if (!composer.getState().draft.accountIds.includes(fresh.id)) composer.toggleAccount(fresh.id);
+  }, [accounts, composer]);
+  // The form and its film stay: a host with a login of its own opens it, and otherwise the login goes to a new tab.
+  // A browser stops a tab that is not opened in the press itself.
+  const connect = (network: string) => {
+    const tab = ownLogin ? undefined : window.open('', '_blank');
+    if (tab === null) return store.say(strings.tabBlocked, { tone: 'bad' });
+    away.current = !ownLogin;
+    linking.current = { network, known: accounts.map((account) => account.id) };
+    void store.connect(network, tab);
+  };
   const titleFor = chosen.find((account) => rulesFor(account.network).title !== 'unused');
   const titleNeeded = state.problems.some((problem) => problem.code === 'title_needed') && draft.title.trim() === '';
   const linkFor = chosen.some((account) => account.network === 'pinterest');
@@ -148,8 +190,8 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
       <div className="sm-pane-two">
         <div>
           <div className="sm-group">
-            <div className="sm-pick" role="group" aria-label={strings.postTo} aria-busy={isWaiting(overview) || undefined}>
-              {isWaiting(overview)
+            <div className="sm-pick" role="group" aria-label={strings.postTo} aria-busy={waiting || undefined}>
+              {waiting
                 ? [0, 1, 2].map((index) => <Skeleton key={index} className="sm-pick-skel" />)
                 : accounts.map((account) => {
                     const label = strings.accountOn(account.name, rulesFor(account.network).name);
@@ -159,8 +201,30 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
                       </button>
                     );
                   })}
+              {waiting
+                ? null
+                : tiles.map((network) => (
+                    <button key={network.id} type="button" className="is-tile" aria-pressed={network === tile} aria-label={`${strings.previewOn(rulesFor(network.id).name)}. ${strings.notConnected}`} title={rulesFor(network.id).name} onClick={() => composer.setSee(`~${network.id}`)}>
+                      <NetworkLogo network={network.id} size="g" />
+                    </button>
+                  ))}
             </div>
-            {!isWaiting(overview) && accounts.length === 0 ? <p className="sm-small">{strings.noAccounts}</p> : null}
+            {tile && !waiting ? (
+              <div className="sm-link">
+                <span className="sm-small">
+                  <b>{tileName}</b> · {strings.notConnected}
+                </span>
+                {connectFirst ? (
+                  <Button onClick={() => ((away.current = true), connectFirst.onPress())}>{connectFirst.label}</Button>
+                ) : overview.state === 'failed' || overview.state === 'offline' ? (
+                  <WaitNote state={overview.state} strings={strings} onRetry={() => store.load('overview')} />
+                ) : can.connect && canConnect(tile) ? (
+                  <Button onClick={() => connect(tile.id)}>{strings.connectTo(tileName)}</Button>
+                ) : (
+                  <span className="sm-small">{strings.notOpenYet}</span>
+                )}
+              </div>
+            ) : null}
           </div>
           <div className="sm-group sm-editor">
             <div className="sm-kinds" role="group" aria-label={strings.columnPost}>
@@ -218,7 +282,7 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
           ) : null}
         </div>
         <div className="sm-pane-view">
-          {chosen.length > 1 ? (
+          {chosen.length > 1 || (tile && chosen.length > 0) ? (
             <div className="sm-sees" role="group" aria-label={strings.accounts}>
               {chosen.map((account) => (
                 <button key={account.id} type="button" aria-pressed={account === seen} aria-label={strings.previewOn(rulesFor(account.network).name)} onClick={() => composer.setSee(account.id)}>
@@ -227,7 +291,9 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
               ))}
             </div>
           ) : null}
-          {seen ? (
+          {tile ? (
+            <LazyPreview network={tile.id} name={strings.yourName} text={draft.text} title={draft.title} kind={draft.kind} files={draft.files} placeholder={strings.yourWords} strings={strings} />
+          ) : seen ? (
             <LazyPreview network={seen.network} name={seen.name} handle={seen.handle} picture={seen.picture} text={draft.text} title={draft.title} kind={draft.kind} files={draft.files} placeholder={strings.yourWords} strings={strings} />
           ) : (
             <p className="sm-small sm-empty-view">{strings.chooseAccount}</p>
@@ -242,6 +308,7 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
           <input className="sm-field" type="time" value={draft.times[0] ?? ''} aria-label={strings.timeOfDay} onChange={(event) => composer.setTime(event.target.value)} />
         ) : null}
         <span className="sm-spacer sm-wide" />
+        {chosen.length === 0 && !waiting ? <span className="sm-small sm-why">{accounts.length === 0 ? strings.connectToPost : strings.chooseToPost}</span> : null}
         {editing || repeats ? null : (
           <Button busy={pressed === 'now'} disabled={chosen.length === 0 || (state.sending && pressed !== 'now')} onClick={() => send('now')}>
             {strings.postNow}

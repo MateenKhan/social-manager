@@ -4,6 +4,35 @@ All notable changes to `@jugaaadi/social-manager` are written here. The
 project follows [semantic versioning](https://semver.org). While the version
 starts with 0, a minor version may change the client interface.
 
+## 0.2.0
+
+The composer is useful before any account is connected.
+
+- A network with no account shows in the composer as a tile in its colour.
+  Pressing it shows the post, with the person's own film, picture and words,
+  the way that network draws it. Nothing is posted to a tile.
+- With no account chosen the first fitting network is shown from the start,
+  so the preview is never empty, also while the networks load or could not
+  be read.
+- Connect from inside the composer no longer leaves the page. The login
+  opens in a new tab and the accounts are read again when the person comes
+  back. The new account is chosen, with the words, the file and the time
+  kept. A host with a `navigate` of its own keeps using that.
+- `connectFirst`: a host can put a step of its own, such as "Sign in to
+  connect", in place of Connect.
+- A network can say `ready: false`: it is offered, but not set up yet. It
+  reads "Not open yet" and has no Connect. A missing value means ready.
+- A file is measured and shown at once, and uploaded only when an account
+  is chosen. Save draft uploads it first, so a draft never loses it.
+- Post now and Add to plan say in one line why they cannot be pressed yet.
+- The demo opens with nothing connected at `?start=empty`.
+
+### For the host
+
+- `SocialNetwork.ready` is new and optional.
+- `ManagerStore.connect(network, tab)` takes the tab to open the login in.
+- `DraftFile.state` has a new value, `held`.
+
 ## 0.1.0
 
 The first release.

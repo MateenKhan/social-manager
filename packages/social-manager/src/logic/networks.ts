@@ -41,6 +41,9 @@ export const NETWORKS: Readonly<Record<KnownNetwork, NetworkRules>> = {
 
 export const NETWORK_ORDER: readonly KnownNetwork[] = ['youtube', 'instagram', 'facebook', 'tiktok', 'threads', 'x', 'linkedin', 'linkedin_page', 'pinterest'];
 
+/** True when an account of this network can be connected now: the host offers it and has finished setting it up. */
+export const canConnect = (network: { open: boolean; ready?: boolean }): boolean => network.open && network.ready !== false;
+
 export const isKnownNetwork = (id: string): id is KnownNetwork => Object.prototype.hasOwnProperty.call(NETWORKS, id);
 
 /** The rules of a network. An id the package does not know gets cautious defaults and its id as the name. */
