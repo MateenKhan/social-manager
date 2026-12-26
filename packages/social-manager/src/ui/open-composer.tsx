@@ -24,7 +24,13 @@ export interface OpenComposerOptions extends Omit<SocialProviderProps, 'children
 function LastWord({ onGone }: { onGone: () => void }): null {
   const said = useManagerState((state) => state.toast !== null);
   useEffect(() => {
-    if (!said) onGone();
+    if (said) return;
+    // React is still in its commit here, and a root cannot be unmounted from inside one.
+    let wanted = true;
+    queueMicrotask(() => wanted && onGone());
+    return () => {
+      wanted = false;
+    };
   }, [said, onGone]);
   return null;
 }

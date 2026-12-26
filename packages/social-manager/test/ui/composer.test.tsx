@@ -186,4 +186,51 @@ describe('the composer opened by itself', () => {
     expect(document.querySelector('.sm-root')).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('unmounts after the commit when it closes by itself, with a message and with nothing said, and tells the host once', async () => {
+    const complaints = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const closedBy = async (leave: (words: HTMLElement) => void) => {
+      const onClose = vi.fn();
+      let opened: { close: () => void } = { close: () => undefined };
+      await act(async () => {
+        opened = openComposer({ client: client() as never, now, locale: 'en-GB', layout: 'wide', storageKey: null, onClose });
+      });
+      const words = await screen.findByPlaceholderText('Write something');
+      await act(async () => undefined);
+      leave(words);
+      await act(async () => undefined);
+      return { onClose, opened };
+    };
+    const quiet = await closedBy((words) => fireEvent.keyDown(words, { key: 'Escape' }));
+    expect(document.querySelector('.sm-root')).toBeNull();
+    expect(quiet.onClose).toHaveBeenCalledTimes(1);
+    act(() => quiet.opened.close());
+    expect(quiet.onClose).toHaveBeenCalledTimes(1);
+
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const said = await closedBy((words) => {
+      fireEvent.change(words, { target: { value: 'Hello' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Post now' }));
+    });
+    expect(screen.getByText('Sending to 1 account')).toBeTruthy();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5100);
+    });
+    expect(document.querySelector('.sm-root')).toBeNull();
+    expect(said.onClose).toHaveBeenCalledTimes(1);
+
+    const outside = await closedBy((words) => {
+      fireEvent.change(words, { target: { value: 'Hello again' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Post now' }));
+    });
+    expect(screen.getByText('Sending to 1 account')).toBeTruthy();
+    act(() => outside.opened.close());
+    expect(document.querySelector('.sm-root')).toBeNull();
+    expect(outside.onClose).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(6000);
+    });
+    expect(outside.onClose).toHaveBeenCalledTimes(1);
+    expect(complaints.mock.calls.map((call) => String(call[0]))).toEqual([]);
+  });
 });
