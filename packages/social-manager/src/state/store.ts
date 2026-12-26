@@ -53,6 +53,8 @@ export interface ManagerState {
   online: boolean;
   pages: Readonly<Record<string, PageState>>;
   toast: Toast | null;
+  /** The post the person has just planned, sent, saved or moved, for a view to bring into sight. A new object each time. */
+  placed: { postId: string } | null;
 }
 
 export interface StoreOptions {
@@ -133,6 +135,7 @@ export class ManagerStore {
       online: !isOffline(),
       pages: {},
       toast: null,
+      placed: null,
     };
   }
 
@@ -462,9 +465,11 @@ export class ManagerStore {
     return this.waitingDeletes.size === 0 ? posts : posts.filter((post) => !this.waitingDeletes.has(post.id));
   }
 
-  putPost(post: SocialPost): void {
+  /** Takes a post in. `placed` says the person has just put it where it is, so a view brings it into sight. */
+  putPost(post: SocialPost, placed = false): void {
     const posts = this.state.posts.data;
-    this.setPosts(posts.some((entry) => entry.id === post.id) ? posts.map((entry) => (entry.id === post.id ? post : entry)) : [...posts, post]);
+    const data = posts.some((entry) => entry.id === post.id) ? posts.map((entry) => (entry.id === post.id ? post : entry)) : [...posts, post];
+    this.patch({ posts: { ...this.state.posts, data }, ...(placed ? { placed: { postId: post.id } } : {}) });
   }
 
   async retime(postId: string, at: Date, announce = true): Promise<boolean> {
@@ -478,7 +483,7 @@ export class ManagerStore {
     const ok = await this.attempt(
       'retime',
       ['posts'],
-      () => this.putPost({ ...before, publishAt: at.toISOString() }),
+      () => this.putPost({ ...before, publishAt: at.toISOString() }, true),
       () => this.putPost(before),
       () => retime(postId, at.toISOString()),
       (post) => this.putPost(post),
@@ -652,7 +657,7 @@ export class ManagerStore {
       // A host answers a request id it knows with the post it made then. If that
       // post was taken off since, by an Undo, planning the draft again is a new post.
       if (answer.repeated && answer.post.targets.every((target) => target.status === 'cancelled')) answer = await withDeadline(this.client.createPost({ ...input, requestId: `${input.requestId}-${newRequestId()}` }));
-      this.putPost(answer.post);
+      this.putPost(answer.post, true);
       const sameTime = answer.post.publishAt !== null && Date.parse(answer.post.publishAt) === at.getTime();
       if (answer.repeated && (differsFrom(answer.post, input) || !sameTime)) {
         show();

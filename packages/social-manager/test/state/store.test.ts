@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ClientError } from '../../src/client/types';
-import { fileOfStored } from '../../src/logic/draft';
+import { ClientError, type SocialPost } from '../../src/client/types';
+import { draftOfPost, fileOfStored } from '../../src/logic/draft';
 import { ComposerStore } from '../../src/state/composer';
 import { abilitiesOf } from '../../src/state/abilities';
 import { ManagerStore } from '../../src/state/store';
@@ -294,6 +294,34 @@ describe('the composer', () => {
     composer.addStored(film);
     expect(composer.getState().draft).toMatchObject({ kind: 'video', files: [{ kind: 'video', state: 'done' }] });
     expect(client.startFile).not.toHaveBeenCalled();
+    stop();
+  });
+
+  it('names the post the person has just planned, sent, saved or moved, for a view to bring into sight, and never one that only came with a reload', async () => {
+    const client = fakeClient({ posts: [post('1', later(1).toISOString())] });
+    const { composer, store, stop } = await ready(client, { start: { accountIds: ['x1'], kind: 'text', text: 'Hello' } });
+    expect(store.getState().placed).toBeNull();
+    expect(await composer.send('plan')).toBe(true);
+    const planned = store.getState().placed;
+    expect(planned).toEqual({ postId: 'new1' });
+
+    const second = new ComposerStore(store, { start: { accountIds: ['x1'], kind: 'text', text: 'Now' } });
+    expect(await second.send('now')).toBe(true);
+    expect(store.getState().placed).toEqual({ postId: 'new2' });
+
+    expect(await store.retime('1', later(3))).toBe(true);
+    const moved = store.getState().placed;
+    expect(moved).toEqual({ postId: '1' });
+
+    store.load('posts');
+    await vi.advanceTimersByTimeAsync(0);
+    await flush(10);
+    expect(store.getState().placed).toBe(moved);
+
+    const edit = new ComposerStore(store, { start: { ...draftOfPost(store.getState().posts.data.find((entry) => entry.id === '1') as SocialPost, NOW) } });
+    expect(await edit.send('plan')).toBe(true);
+    expect(store.getState().placed).toEqual({ postId: '1' });
+    expect(store.getState().placed).not.toBe(moved);
     stop();
   });
 

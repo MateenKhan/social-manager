@@ -77,7 +77,7 @@ export function DayList({ days, chosen, onChoose, words, waiting, onOpenPost, on
             return (
               <li key={row.entry.key}>
                 <time className="sm-num">{time}</time>
-                <button type="button" className={cx('sm-daycard', row.entry.ghost && 'is-ghost')} onClick={() => onOpenPost(row.entry.post)}>
+                <button type="button" className={cx('sm-daycard', row.entry.ghost && 'is-ghost')} data-sm-entry={row.entry.key} onClick={() => onOpenPost(row.entry.post)}>
                   {cover ? <Picture src={smallPicture(cover)} /> : null}
                   <span className="sm-daycard-text">
                     <strong className="sm-daycard-title">

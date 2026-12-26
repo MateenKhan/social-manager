@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fileProblem, MAX_BYTES, mediaKindOf, mimeOf, roomFor, sizeWords } from '../../src/logic/files';
 import { compactNumber, dayWord, durationWords, initialsOf, safePicture, safeUrl } from '../../src/logic/format';
-import { layOut } from '../../src/logic/lanes';
+import { layOut, layOutFolded } from '../../src/logic/lanes';
 import { counterFor, lengthFor, NETWORK_ORDER, NETWORKS, postWordFor, rulesFor } from '../../src/logic/networks';
 import { defaultStrings } from '../../src/strings';
 
@@ -63,6 +63,42 @@ describe('lanes for posts close in time', () => {
     const laid = layOut(['b', 'a'], () => 600);
     expect(laid.map((entry) => `${entry.item}${entry.lane}`)).toEqual(['b0', 'a1']);
     expect(layOut([], () => 0)).toEqual([]);
+  });
+});
+
+describe('lanes with no more than two side by side', () => {
+  const told = (minutes: number[], keep: (minute: number) => boolean = () => false) => {
+    const { laid, folded } = layOutFolded(minutes, (minute) => minute, keep);
+    return { cards: laid.map((entry) => `${entry.item}:${entry.lane}/${entry.of}${entry.tight ? '+' : ''}`), folded: folded.map((mark) => `${mark.minute}:${mark.items.join(',')}`) };
+  };
+
+  it('leaves one or two posts as they were', () => {
+    expect(told([540, 900])).toEqual({ cards: ['540:0/1', '900:0/1'], folded: [] });
+    expect(told([540, 600])).toEqual({ cards: ['540:0/2', '600:1/2'], folded: [] });
+    expect(told([540, 600, 660])).toEqual({ cards: ['540:0/2', '600:1/2', '660:0/2'], folded: [] });
+  });
+
+  it('shows two of six posts within two hours and folds the other four into one mark, at the time of the first of them', () => {
+    expect(told([540, 550, 560, 570, 580, 590])).toEqual({ cards: ['540:0/2+', '550:1/2+'], folded: ['560:560,570,580,590'] });
+  });
+
+  it('makes a new mark for posts folded two hours on in a long run, and gives a freed lane to a post again', () => {
+    expect(told([540, 570, 600, 630, 660, 690, 720, 750])).toEqual({ cards: ['540:0/2+', '570:1/2+', '660:0/2+', '690:1/2+'], folded: ['600:600,630', '720:720,750'] });
+  });
+
+  it('does not let a crowd in the morning narrow the posts of the afternoon', () => {
+    expect(told([540, 541, 542, 900])).toEqual({ cards: ['540:0/2+', '541:1/2+', '900:0/1'], folded: ['542:542'] });
+  });
+
+  it('never folds the post that is being moved, whatever its time', () => {
+    expect(told([540, 550, 560, 570, 580, 590], (minute) => minute === 590)).toEqual({ cards: ['540:1/2+', '590:0/2+'], folded: ['550:550,560,570,580'] });
+  });
+
+  it('loses no post and shows none twice', () => {
+    const minutes = Array.from({ length: 40 }, (_, index) => 480 + ((index * 37) % 600));
+    const { laid, folded } = layOutFolded(minutes, (minute) => minute);
+    expect([...laid.map((entry) => entry.item), ...folded.flatMap((mark) => mark.items)].sort((a, b) => a - b)).toEqual([...minutes].sort((a, b) => a - b));
+    expect(Math.max(...laid.map((entry) => entry.lane))).toBe(1);
   });
 });
 

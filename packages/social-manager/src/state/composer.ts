@@ -483,7 +483,7 @@ export class ComposerStore {
         const before = manager.getState().posts.data.find((post) => post.id === draft.postId);
         made.push(await withDeadline(editPost(draft.postId, editOf(before, input))));
         const when = dateOfField(draft.when);
-        for (const post of made) manager.putPost(post);
+        for (const post of made) manager.putPost(post, true);
         if (when && before?.publishAt && Date.parse(before.publishAt) !== when.getTime() && !draft.scheduleId) await manager.retime(draft.postId, when, false);
         manager.say(words.postSaved);
         this.finish('saved', made);
@@ -496,7 +496,7 @@ export class ComposerStore {
       for (const [index, entry] of plan.posts.entries()) {
         const input = index === 0 && scheduleId ? { ...entry, scheduleId } : entry;
         const answer = await withDeadline(manager.client.createPost(input));
-        manager.putPost(answer.post);
+        manager.putPost(answer.post, index === 0);
         if (answer.repeated && differsFrom(answer.post, input)) return this.alreadyMade(answer.post), false;
         made.push(answer.post);
       }

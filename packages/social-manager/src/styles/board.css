@@ -180,6 +180,78 @@
   height: 18px;
   box-shadow: none;
 }
+.sm-post,
+.sm-more,
+.sm-daycard {
+  scroll-margin: 52px 6px 10px;
+}
+.sm-more {
+  position: absolute;
+  right: 3px;
+  z-index: 2;
+}
+.sm-more.is-open {
+  z-index: 6;
+}
+.sm-more-count {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sm-radius-xs);
+  background: var(--sm-sel);
+  color: var(--sm-act);
+  font-size: var(--sm-font-small);
+  font-weight: 650;
+  font-stretch: 88%;
+}
+.sm-more-count:hover,
+.sm-more.is-open .sm-more-count {
+  background: var(--sm-act);
+  color: var(--sm-on-act);
+}
+.sm-more-list {
+  position: absolute;
+  top: 28px;
+  right: 0;
+  width: 264px;
+  max-height: 268px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--sm-bg);
+  border: 1px solid var(--sm-line);
+  border-radius: var(--sm-radius-l);
+  box-shadow: var(--sm-shadow);
+}
+.sm-more:not(.is-end) .sm-more-list {
+  right: auto;
+  left: 0;
+}
+.sm-more-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: var(--sm-radius-xs);
+  text-align: start;
+}
+.sm-more-list button:hover {
+  background: var(--sm-hover);
+}
+.sm-more-list time {
+  color: var(--sm-soft);
+  font-size: var(--sm-font-small);
+}
+.sm-more-list strong {
+  font-weight: 550;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .sm-post.is-text {
   background: var(--sm-sel);
   color: var(--sm-ink);

@@ -55,6 +55,7 @@ export const defaultStrings = {
   didNotGoOut: 'Did not go out',
   /** The spoken name of a card on the plan. It starts with the words on the card, in their order. */
   postLabel: (shown: string, time: string, day: string) => `${shown} ${time}, ${day}`,
+  morePosts: (count: number, time: string) => `${plural(count, 'more post', 'more posts')} around ${time}`,
   moveHint: 'Hold Alt and press an arrow key to move it. The day and time field does the same.',
   movedTo: (day: string, time: string) => `Moved to ${day}, ${time}`,
   plannedFor: (day: string, time: string) => `Planned for ${day}, ${time}`,
