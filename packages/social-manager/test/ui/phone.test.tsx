@@ -27,6 +27,18 @@ async function posts(client: ReturnType<typeof fakeClient>, layout: 'phone' | 'w
   return screen.findAllByRole('row');
 }
 
+const RULES = [...phoneSheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((rule) => ({ selector: (rule[1] ?? '').replace(/\/\*[^]*?\*\//g, '').trim(), body: rule[2] ?? '' }));
+
+/** What the phone style sheet sets for one property of an element: the last rule that names it wins, as in the sheet. */
+function phoneStyle(element: Element, property: string): string | null {
+  let value: string | null = null;
+  for (const rule of RULES) {
+    const set = new RegExp(`(?:^|[;\\s])${property}:\\s*([^;]+);`).exec(rule.body)?.[1];
+    if (set && element.matches(rule.selector)) value = set.trim();
+  }
+  return value;
+}
+
 const seen = (element: Element | null) => element !== null && !HIDING.some((selector) => element.matches(selector));
 
 describe('the list of posts on a phone', () => {
@@ -47,3 +59,22 @@ describe('the list of posts on a phone', () => {
     for (const figure of ['12', '3', '400']) expect(seen(within(good as HTMLElement).getByText(figure).closest('td'))).toBe(false);
   });
 });
+describe('the message at the bottom of a phone', () => {
+  it('stands above the bar of the manager, and at the top while the form is open, clear of the day and time field and the buttons', async () => {
+    render(<SocialManager client={fakeClient() as never} now={() => NOW} locale="en-GB" layout="phone" storageKey={null} navigate={vi.fn()} />);
+    await screen.findByRole('navigation');
+    await act(async () => undefined);
+    fireEvent.click(screen.getAllByRole('button', { name: 'New post' })[0] as HTMLElement);
+    const words = await screen.findByPlaceholderText('Write something');
+    await act(async () => undefined);
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    const message = (await screen.findByText('Write something or add a file first. An empty draft is not kept.')).closest('.sm-toast') as HTMLElement;
+    expect(phoneStyle(message, 'bottom')).toBe('auto');
+    expect(phoneStyle(message, 'top')).toBe('calc(var(--sm-bar) + var(--sm-safe-top) + 8px)');
+    fireEvent.keyDown(words, { key: 'Escape' });
+    await act(async () => undefined);
+    expect(screen.queryByPlaceholderText('Write something')).toBeNull();
+    expect(phoneStyle(message, 'bottom')).toBe('calc(84px + var(--sm-safe-bottom))');
+  });
+});
+

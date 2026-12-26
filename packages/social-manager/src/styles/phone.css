@@ -69,6 +69,11 @@
 .sm-root[data-sm-layout='phone'] .sm-toast {
   bottom: calc(84px + var(--sm-safe-bottom));
 }
+/* With the form open the message stands at the top, clear of the day and time field and the buttons at the foot. */
+.sm-root[data-sm-layout='phone']:has(.sm-pane.is-composer) .sm-toast {
+  top: calc(var(--sm-bar) + var(--sm-safe-top) + 8px);
+  bottom: auto;
+}
 .sm-root[data-sm-layout='phone'] .sm-plan {
   display: block;
   height: auto;

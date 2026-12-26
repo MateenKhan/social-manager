@@ -467,11 +467,8 @@ export class ComposerStore {
     const words = manager.strings;
     const draft = this.settled();
     const problems = problemsOf(draft, { accounts: this.accounts, rules: this.state.rules, now: manager.now(), mode });
-    if (problems[0]) {
-      this.patch({ problems });
-      manager.say(this.wordsOf(problems[0]), { tone: 'bad' });
-      return false;
-    }
+    // What stops the post is said once, in the form, where the fields to fix are.
+    if (problems[0]) return this.patch({ problems }), false;
     this.patch({ sending: true, problems: [] });
     try {
       const made: SocialPost[] = [];

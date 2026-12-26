@@ -64,6 +64,21 @@ describe('the composer inside the manager', () => {
     expect(third.words.value).toBe('');
   });
 
+  it('says what stops a post once, in red in the form, brings that into sight, and does not say it again at the bottom', async () => {
+    const brought = vi.fn();
+    Element.prototype.scrollIntoView = function (this: Element) {
+      brought(this.className);
+    };
+    const { pane } = await composer(client());
+    fireEvent.click(within(pane).getByRole('button', { name: 'Add to plan' }));
+    await act(async () => undefined);
+    const reason = within(pane).getByRole('alert');
+    expect(reason.textContent).toBe('Write a few words first.');
+    expect(screen.getAllByText('Write a few words first.')).toHaveLength(1);
+    expect(document.querySelector('.sm-live')?.textContent).toBe('');
+    expect(brought).toHaveBeenCalledWith('sm-problems');
+  });
+
   it('does not keep an empty draft, and says why', async () => {
     const use = client();
     const { pane } = await composer(use);

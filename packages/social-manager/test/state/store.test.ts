@@ -343,12 +343,14 @@ describe('the composer', () => {
     stop();
   });
 
-  it('says what is missing instead of sending', async () => {
+  it('says what is missing in the form instead of sending', async () => {
     const { composer, store, client, stop } = await ready(fakeClient(), { start: { accountIds: ['tt'], text: 'Hi' } });
     expect(await composer.send('plan')).toBe(false);
     expect(client.createPost).not.toHaveBeenCalled();
-    expect(store.getState().toast?.text).toBe('TikTok cannot take text alone.');
+    expect(composer.problemWords()[0]).toBe('TikTok cannot take text alone.');
     expect(composer.problemWords()).toContain('Choose who can see it on TikTok.');
+    // The form says it in red, so it is not said a second time at the bottom.
+    expect(store.getState().toast).toBeNull();
     stop();
   });
 

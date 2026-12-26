@@ -57,6 +57,7 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
   const textarea = useRef<HTMLTextAreaElement>(null);
   const caret = useRef<number | null>(null);
   const [pressed, setPressed] = useState<'plan' | 'now' | 'draft' | null>(null);
+  const reasons = useRef<HTMLUListElement>(null);
 
   // Development mode mounts everything twice. The composer is let go only if it is not taken up again at once.
   const mounts = useRef(0);
@@ -70,6 +71,8 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
   useEffect(() => {
     if (overview.loaded && postsSettled) composer.accountsLoaded();
   }, [overview.loaded, postsSettled, composer]);
+  // What stops a post is said in the form only, so it is brought into sight when a try finds it.
+  useEffect(() => reasons.current?.scrollIntoView({ block: 'nearest' }), [state.problems]);
   useEffect(() => {
     if (can.library && libraryState === 'idle') store.load('library');
   }, [can.library, libraryState, store]);
@@ -204,7 +207,7 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
           <ComposerSettings state={state} composer={composer} strings={strings} accounts={chosen} />
           {editing || !can.makeSchedules || draft.scheduleId ? null : <ComposerRepeat state={state} composer={composer} strings={strings} accounts={chosen} />}
           {problems.length > 0 ? (
-            <ul className="sm-problems" role="alert">
+            <ul className="sm-problems" role="alert" ref={reasons}>
               {problems.map((problem) => (
                 <li key={problem}>{problem}</li>
               ))}
