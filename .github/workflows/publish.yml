@@ -1,0 +1,96 @@
+name: Publish to npm
+
+# Publishes the package when its version changes on main. A version that is
+# already on npm is skipped, so every other push does nothing here.
+#
+# There is no npm token anywhere. npm trusts this workflow file of this
+# repository (trusted publishing), and the publish job proves who it is with
+# a short-lived identity token from GitHub.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/social-manager/package.json'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'MateenKhan/social-manager'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.version.outputs.publish }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Is this version already on npm
+        id: version
+        run: |
+          NAME="$(node -p "require('./packages/social-manager/package.json').name")"
+          VERSION="$(node -p "require('./packages/social-manager/package.json').version")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "$NAME@$VERSION" version 2>/dev/null | grep -qxF "$VERSION"; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "$NAME $VERSION is already on npm, nothing to publish." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # Only this job may ask GitHub for the identity token that npm checks.
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      # No cache here: what is published is built only from the lockfile.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Use an npm that supports trusted publishing
+        run: npm install -g npm@11.21.3 && npm --version
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Test
+        run: pnpm test
+
+      - name: Check types, imports, sizes and what is packed
+        run: pnpm check
+
+      - name: Publish
+        working-directory: packages/social-manager
+        run: npm publish --provenance --access public
+
+      - name: Summary
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: echo "Published @jugaaadi/social-manager $VERSION" >> "$GITHUB_STEP_SUMMARY"
