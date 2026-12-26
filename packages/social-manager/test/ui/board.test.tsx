@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SocialPost } from '../../src/client/types';
@@ -5,6 +6,11 @@ import type { ManagerStore } from '../../src/state/store';
 import { useManager } from '../../src/ui/context';
 import { SocialProvider } from '../../src/ui/SocialProvider';
 import { WeekBoard } from '../../src/ui/WeekBoard';
+import base from '../../src/styles/base.css?raw';
+import composerSheet from '../../src/styles/composer.css?raw';
+import lists from '../../src/styles/lists.css?raw';
+import phone from '../../src/styles/phone.css?raw';
+import shell from '../../src/styles/shell.css?raw';
 import { fakeClient, post, target } from '../fake';
 
 const NOW = new Date(2026, 5, 10, 12, 0);
@@ -25,6 +31,8 @@ async function board(posts: SocialPost[], layout: 'wide' | 'phone' = 'wide') {
   const brought = vi.fn();
   Element.prototype.scrollIntoView = function (this: Element, how?: boolean | ScrollIntoViewOptions) {
     brought(this.getAttribute('data-sm-entry') ?? this.getAttribute('data-sm-holds'), how);
+    // A browser of today answers a scroll with a promise.
+    return Promise.resolve() as never;
   };
   const view = render(
     <SocialProvider client={client as never} now={() => NOW} locale="en-GB" layout={layout} storageKey={null}>
@@ -53,11 +61,15 @@ describe('where the week board stands', () => {
 
   it('brings a post planned late in the day into sight, smoothly', async () => {
     calm(false);
+    const faults = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const { store, brought } = await board([post('1', at(1, 10))]);
     expect(brought).not.toHaveBeenCalled();
     await act(async () => store.putPost(post('9', at(1, 21, 15)), true));
     expect(brought).toHaveBeenCalledTimes(1);
     expect(brought).toHaveBeenCalledWith('9', { block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    await act(async () => store.putPost(post('10', at(2, 21, 15)), true));
+    expect(brought).toHaveBeenCalledTimes(2);
+    expect(faults.mock.calls.map((call) => String(call[0]))).toEqual([]);
   });
 
   it('brings it into sight at once for a person who asked for less motion', async () => {
@@ -165,5 +177,15 @@ describe('many posts close together on the board', () => {
     await act(async () => store.putPost(post('9', at(1, 9, 55), { text: 'Late one' }), true));
     expect(screen.getByRole('button', { name: /Late one/ }).getAttribute('data-sm-entry')).toBe('9');
     expect(brought).toHaveBeenCalledWith('9', expect.anything());
+  });
+
+  it('is styled by its own class only: no other sheet has a rule for it that could push it over a post', async () => {
+    await board(crowd());
+    const mark = screen.getByRole('button', { name: '4 more posts around 09:20' });
+    const names = [mark.className.split(' ')[0], (mark.parentElement as HTMLElement).className.split(' ')[0]];
+    expect(names).toEqual(['sm-fold-count', 'sm-fold']);
+    const others = [base, composerSheet, lists, phone, shell].join('\n');
+    expect(others.length).toBeGreaterThan(20_000);
+    for (const name of names) expect(new RegExp(`\\.${name}(?![\\w-])`).test(others)).toBe(false);
   });
 });

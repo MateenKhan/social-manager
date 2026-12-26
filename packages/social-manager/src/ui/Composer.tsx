@@ -72,7 +72,10 @@ export function Composer({ request, onClose, onDone }: ComposerProps): ReactElem
     if (overview.loaded && postsSettled) composer.accountsLoaded();
   }, [overview.loaded, postsSettled, composer]);
   // What stops a post is said in the form only, so it is brought into sight when a try finds it.
-  useEffect(() => reasons.current?.scrollIntoView({ block: 'nearest' }), [state.problems]);
+  // A browser may answer the scroll with a promise, which must not be handed back as the cleanup of the effect.
+  useEffect(() => {
+    reasons.current?.scrollIntoView({ block: 'nearest' });
+  }, [state.problems]);
   useEffect(() => {
     if (can.library && libraryState === 'idle') store.load('library');
   }, [can.library, libraryState, store]);

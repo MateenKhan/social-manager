@@ -66,8 +66,11 @@ describe('the composer inside the manager', () => {
 
   it('says what stops a post once, in red in the form, brings that into sight, and does not say it again at the bottom', async () => {
     const brought = vi.fn();
+    const faults = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    // A browser of today answers a scroll with a promise, which must never be taken for the cleanup of an effect.
     Element.prototype.scrollIntoView = function (this: Element) {
       brought(this.className);
+      return Promise.resolve() as never;
     };
     const { pane } = await composer(client());
     fireEvent.click(within(pane).getByRole('button', { name: 'Add to plan' }));
@@ -77,6 +80,12 @@ describe('the composer inside the manager', () => {
     expect(screen.getAllByText('Write a few words first.')).toHaveLength(1);
     expect(document.querySelector('.sm-live')?.textContent).toBe('');
     expect(brought).toHaveBeenCalledWith('sm-problems');
+    fireEvent.change(within(pane).getByPlaceholderText('Write something'), { target: { value: 'Hello' } });
+    fireEvent.click(within(pane).getByRole('button', { name: 'Add to plan' }));
+    await act(async () => undefined);
+    expect(screen.queryByText('This panel could not be shown')).toBeNull();
+    expect(screen.getByText(/^Planned for /)).toBeTruthy();
+    expect(faults.mock.calls.map((call) => String(call[0]))).toEqual([]);
   });
 
   it('does not keep an empty draft, and says why', async () => {

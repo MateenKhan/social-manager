@@ -37,7 +37,7 @@ export function MorePosts({ entries, words, top, end, onOpenPost }: MorePostsPro
   return (
     <div
       ref={box}
-      className={cx('sm-more', open && 'is-open', end && 'is-end')}
+      className={cx('sm-fold', open && 'is-open', end && 'is-end')}
       style={{ top }}
       data-sm-holds={entries.map((entry) => entry.key).join(' ')}
       onKeyDown={(event) => {
@@ -48,11 +48,11 @@ export function MorePosts({ entries, words, top, end, onOpenPost }: MorePostsPro
       }}
       onBlur={(event) => (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget) ? setOpen(false) : undefined)}
     >
-      <button type="button" className="sm-more-count sm-num" aria-label={label} aria-expanded={open} aria-controls={open ? listId : undefined} onClick={() => setOpen(!open)}>
+      <button type="button" className="sm-fold-count sm-num" aria-label={label} aria-expanded={open} aria-controls={open ? listId : undefined} onClick={() => setOpen(!open)}>
         +{entries.length}
       </button>
       {open ? (
-        <ul id={listId} className="sm-more-list" aria-label={label}>
+        <ul id={listId} className="sm-fold-list" aria-label={label}>
           {entries.map((entry) => {
             const facts = cardFacts(entry, words);
             return (
