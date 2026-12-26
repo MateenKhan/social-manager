@@ -215,6 +215,14 @@
   z-index: var(--sm-overlay-z, 1000);
   background: rgb(0 0 0 / 0.32);
 }
+/* The form has closed and only its last message is left: the page under it is free again. */
+.sm-root.is-overlay.is-said {
+  background: none;
+  pointer-events: none;
+}
+.sm-root.is-said .sm-toast {
+  pointer-events: auto;
+}
 
 .sm-root[data-sm-layout='narrow'] .sm-app:not(.is-bare) {
   grid-template-columns: 54px minmax(0, 1fr);

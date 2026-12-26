@@ -70,6 +70,10 @@ const composer = openComposer({ client, files: [file], onDone: (outcome, posts) 
 // composer.close() takes it away again.
 ```
 
+When the form closes after sending, what it said ("Sending to 2 accounts", or
+a plan with its Undo) stays at the bottom of the page until it has gone.
+`onClose` is called after that, so a container given to it can be removed there.
+
 ### Unfinished posts on a site with sign-in
 
 An unfinished post is kept in the browser, under `storageKey`. That is per

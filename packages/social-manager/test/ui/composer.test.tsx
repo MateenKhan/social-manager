@@ -22,6 +22,7 @@ async function composer(use: object, storageKey: string | null = null) {
 
 beforeEach(() => window.localStorage.clear());
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   vi.restoreAllMocks();
 });
@@ -144,6 +145,44 @@ describe('the composer opened by itself', () => {
     expect(root.style.colorScheme).toBe('dark');
     expect(root.dataset.smTheme).toBe('dark');
     act(() => opened.close());
+    expect(document.querySelector('.sm-root')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves what it said on screen when it closes after sending, and goes away with it', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const onClose = vi.fn();
+    const use = client();
+    await act(async () => {
+      openComposer({ client: use as never, now, locale: 'en-GB', layout: 'wide', storageKey: null, onClose });
+    });
+    const words = await screen.findByPlaceholderText('Write something');
+    await act(async () => undefined);
+    fireEvent.change(words, { target: { value: 'Hello' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Post now' }));
+    await act(async () => undefined);
+    expect(use.createPost).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('Sending to 1 account')).toBeTruthy();
+    expect(document.querySelector('.sm-root')?.classList.contains('is-said')).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5100);
+    });
+    expect(document.querySelector('.sm-root')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('goes away at once when the person closes it with nothing said', async () => {
+    const onClose = vi.fn();
+    await act(async () => {
+      openComposer({ client: client() as never, now, locale: 'en-GB', layout: 'wide', storageKey: null, onClose });
+    });
+    await screen.findByPlaceholderText('Write something');
+    await act(async () => undefined);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await act(async () => undefined);
     expect(document.querySelector('.sm-root')).toBeNull();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
