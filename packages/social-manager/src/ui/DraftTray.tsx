@@ -5,6 +5,7 @@ import { filesGoSoon, headlineOf, smallPicture } from '../logic/posts';
 import { isWaiting } from '../state/resource';
 import { useManager, useManagerState } from './context';
 import { Icon, Picture, Skeleton } from './kit';
+import { kindIcon } from './PostState';
 
 export interface DraftTrayProps {
   onOpen: (draft: Draft) => void;
@@ -46,7 +47,7 @@ export function DraftTray({ onOpen, onPointerDown, wasDragged }: DraftTrayProps)
                 <Picture src={smallPicture(cover)} />
               ) : (
                 <span className="sm-draft-text">
-                  <Icon name="text" />
+                  <Icon name={kindIcon(draft.files)} />
                 </span>
               )}
               <span className="sm-draft-words" data-sm-time="">

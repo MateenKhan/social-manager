@@ -40,7 +40,9 @@ function MediaView({ file, ratio, count, strings }: { file: PreviewFile; ratio: 
   const source = file.kind === 'video' ? safePicture(file.source) : null;
   const [playing, setPlaying] = useState<Playing>('still');
   const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => setPlaying('still'), [source]);
+  // A film can come without a still. Its own first frame is drawn then, and a film mark when it can no longer be had.
+  const [gone, setGone] = useState(false);
+  useEffect(() => (setPlaying('still'), setGone(false)), [source]);
   // A browser may ignore the autoplay of a video that was only just added, so it is started by hand as well.
   useEffect(() => {
     const element = video.current;
@@ -56,8 +58,16 @@ function MediaView({ file, ratio, count, strings }: { file: PreviewFile; ratio: 
   const started = playing !== 'still' && playing !== 'stuck';
   return (
     <div className={cx('sm-media', playing === 'busy' && 'is-busy', playing === 'running' && 'is-running')} style={{ aspectRatio: ratio } as CSSProperties}>
-      <Picture src={file.preview} eager style={{ height: '100%' }} />
-      {source && started ? (
+      {file.preview || file.kind !== 'video' ? (
+        <Picture src={file.preview} eager style={{ height: '100%' }} />
+      ) : source && !gone ? (
+        <video src={`${source}#t=0.1`} muted playsInline preload="metadata" aria-hidden="true" tabIndex={-1} onError={() => setGone(true)} />
+      ) : (
+        <span className="sm-film-blank">
+          <Icon name="video" />
+        </span>
+      )}
+      {source && !gone && started ? (
         <video
           ref={video}
           src={source}
@@ -73,7 +83,7 @@ function MediaView({ file, ratio, count, strings }: { file: PreviewFile; ratio: 
         />
       ) : null}
       {count > 1 ? <span className="sm-pics-count sm-num">1/{count}</span> : null}
-      {source ? (
+      {source && !gone ? (
         <div className="sm-play">
           <button type="button" aria-label={playing === 'running' || playing === 'busy' ? strings.pause : strings.play} aria-busy={playing === 'busy' || undefined} onClick={press}>
             <Icon name="play" />

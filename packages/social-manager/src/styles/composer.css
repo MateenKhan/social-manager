@@ -554,6 +554,18 @@
   border-radius: 4px;
   background: rgb(0 0 0 / 0.05);
 }
+.sm-film-blank {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--sm-soft);
+}
+.sm-film-blank .sm-icon {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.3;
+}
 .sm-doc-blank .sm-icon {
   width: 34px;
   height: 34px;

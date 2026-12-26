@@ -8,6 +8,7 @@ import type { Strings } from '../strings';
 import type { IconName } from './icons';
 import { cx, Icon, Picture } from './kit';
 import { NetworkLogos } from './NetworkLogo';
+import { kindIcon } from './PostState';
 
 export interface CardWords {
   strings: Strings;
@@ -63,7 +64,10 @@ export function PostCard({ entry, words, selected, style, movable, hintId, onOpe
     >
       {cover ? <Picture src={smallPicture(cover)} /> : null}
       <span className="sm-post-label">
-        <b>{facts.line}</b>
+        <b>
+          {!cover && entry.post.files.length > 0 ? <Icon name={kindIcon(entry.post.files)} /> : null}
+          {facts.line}
+        </b>
       </span>{' '}
       <span className="sm-post-time sm-num">
         {facts.icon ? <Icon name={facts.icon} /> : null}

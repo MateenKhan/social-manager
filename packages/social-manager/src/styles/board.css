@@ -139,6 +139,14 @@
   font-weight: 550;
   overflow-wrap: anywhere;
 }
+.sm-post-label b .sm-icon,
+.sm-daycard-title .sm-icon {
+  display: inline;
+  width: 13px;
+  height: 13px;
+  margin-inline-end: 4px;
+  vertical-align: -2px;
+}
 .sm-post .sm-pic:not(.is-ok, .is-seen, .is-missing) ~ .sm-post-label {
   visibility: hidden;
 }

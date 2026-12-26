@@ -9,7 +9,7 @@ import { useManager } from './context';
 import { cx, Icon, Picture, Skeleton } from './kit';
 import { NetworkLogos } from './NetworkLogo';
 import { cardFacts, type CardWords } from './PostCard';
-import { PostStateLabel } from './PostState';
+import { kindIcon, PostStateLabel } from './PostState';
 
 export interface DayListProps {
   days: readonly BoardDay[];
@@ -80,7 +80,10 @@ export function DayList({ days, chosen, onChoose, words, waiting, onOpenPost, on
                 <button type="button" className={cx('sm-daycard', row.entry.ghost && 'is-ghost')} onClick={() => onOpenPost(row.entry.post)}>
                   {cover ? <Picture src={smallPicture(cover)} /> : null}
                   <span className="sm-daycard-text">
-                    <strong className="sm-daycard-title">{facts.headline}</strong>
+                    <strong className="sm-daycard-title">
+                      {!cover && row.entry.post.files.length > 0 ? <Icon name={kindIcon(row.entry.post.files)} /> : null}
+                      {facts.headline}
+                    </strong>
                     <span className="sm-daycard-foot">
                       <NetworkLogos networks={networksOf(row.entry.post)} />
                       <PostStateLabel state={row.entry.ghost ? 'repeats' : facts.state} strings={strings} />
