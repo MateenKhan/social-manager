@@ -380,6 +380,54 @@ describe('the composer', () => {
     stop();
   });
 
+  it('does not save a draft over a file that failed or is still uploading: it says which file and what to do, and keeps the form', async () => {
+    const client = fakeClient();
+    client.uploadFile.mockRejectedValueOnce(new ClientError('failed', 'down'));
+    const done = vi.fn();
+    const { composer, store, stop } = await ready(client, { start: { accountIds: ['ig'], text: 'Walnut kitchen' }, onDone: done });
+    await composer.addFiles([new File(['abc'], 'door.jpg', { type: 'image/jpeg' })]);
+    await flush(20);
+    expect(composer.getState().draft.files[0]?.state).toBe('failed');
+    expect(await composer.saveAsDraft()).toBe(false);
+    expect(store.getState().toast?.text).toBe('door.jpg did not upload. Try it again or take it off, then save.');
+
+    let arrive: () => void = () => undefined;
+    client.uploadFile.mockImplementationOnce(() => new Promise<void>((resolve) => (arrive = resolve)));
+    composer.retryFile(composer.getState().draft.files[0]?.key ?? '');
+    await flush(20);
+    expect(composer.getState().draft.files[0]?.state).toBe('uploading');
+    expect(await composer.saveAsDraft()).toBe(false);
+    expect(store.getState().toast?.text).toBe(defaultStrings.problem.uploading);
+    expect(client.saveDraft).not.toHaveBeenCalled();
+    expect(done).not.toHaveBeenCalled();
+    expect(composer.getState().draft).toMatchObject({ text: 'Walnut kitchen', files: [{ name: 'door.jpg' }] });
+
+    arrive();
+    await flush(20);
+    expect(await composer.saveAsDraft()).toBe(true);
+    expect(client.saveDraft).toHaveBeenCalledWith(expect.objectContaining({ text: 'Walnut kitchen', files: [expect.objectContaining({ id: 'up-door.jpg' })] }));
+    expect(done).toHaveBeenCalledWith('draft', []);
+    stop();
+  });
+
+  it('says which file is not kept when the form is closed before the file arrived, and nothing when all arrived', async () => {
+    const client = fakeClient();
+    client.uploadFile.mockRejectedValueOnce(new ClientError('failed', 'down'));
+    const first = await ready(client, { start: { accountIds: ['ig'], text: 'Walnut kitchen' } });
+    await first.composer.addFiles([new File(['abc'], 'door.jpg', { type: 'image/jpeg' })]);
+    await flush(20);
+    first.store.clearToast();
+    first.composer.dispose();
+    expect(first.store.getState().toast?.text).toBe('door.jpg had not finished uploading, so it is not kept.');
+    first.stop();
+    const second = await ready(fakeClient(), { start: { accountIds: ['ig'], text: 'Walnut kitchen' } });
+    await second.composer.addFiles([new File(['abc'], 'door.jpg', { type: 'image/jpeg' })]);
+    await flush(20);
+    second.composer.dispose();
+    expect(second.store.getState().toast).toBeNull();
+    second.stop();
+  });
+
   it('marks a failed upload and sends it again on a retry', async () => {
     const client = fakeClient();
     client.uploadFile.mockRejectedValueOnce(new ClientError('failed', 'down'));

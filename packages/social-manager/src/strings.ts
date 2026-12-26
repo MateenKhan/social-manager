@@ -152,6 +152,8 @@ export const defaultStrings = {
   yourFiles: 'Your files',
   uploadingFile: (name: string, percent: number) => `${name}, ${percent}% uploaded`,
   uploadFailed: (name: string) => `${name} could not be uploaded.`,
+  fileNotKept: (name: string) => `${name} had not finished uploading, so it is not kept.`,
+  fileNotSaved: (name: string) => `${name} did not upload. Try it again or take it off, then save.`,
   addTag: 'Add a tag',
   left: (count: number) => `${count} left`,
   over: (count: number) => `${count} over`,

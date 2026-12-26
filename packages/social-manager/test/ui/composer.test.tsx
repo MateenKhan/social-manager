@@ -233,4 +233,29 @@ describe('the composer opened by itself', () => {
     expect(outside.onClose).toHaveBeenCalledTimes(1);
     expect(complaints.mock.calls.map((call) => String(call[0]))).toEqual([]);
   });
+
+  it('says which file is not kept when it is closed before the file arrived, and stays for that message', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const use = client();
+    use.uploadFile.mockRejectedValue(new Error('down'));
+    const onClose = vi.fn();
+    await act(async () => {
+      openComposer({ client: use as never, now, locale: 'en-GB', layout: 'wide', storageKey: null, onClose, files: [new File(['abc'], 'film.mp4', { type: 'video/mp4' })] });
+    });
+    const words = await screen.findByPlaceholderText('Write something');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(11_000);
+    });
+    expect(use.uploadFile).toHaveBeenCalled();
+    fireEvent.keyDown(words, { key: 'Escape' });
+    await act(async () => undefined);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByText('film.mp4 had not finished uploading, so it is not kept.')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5100);
+    });
+    expect(document.querySelector('.sm-root')).toBeNull();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

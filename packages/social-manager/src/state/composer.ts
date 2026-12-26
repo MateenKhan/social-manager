@@ -193,9 +193,12 @@ export class ComposerStore {
     this.store((held) => dropKept(held, this.state.draft.requestId, this.manager.now()));
   }
 
-  /** Call when the composer goes away. What was typed is kept; uploads on their way are stopped. */
+  /** Call when the composer goes away. What was typed is kept; uploads on their way are stopped, and said to be. */
   dispose(): void {
     this.keepNow();
+    // The words stay in the browser; a file that had not arrived cannot, and the person is told so.
+    const lost = this.dropped ? undefined : this.state.draft.files.find((file) => file.state !== 'done');
+    if (lost) this.manager.say(this.manager.strings.fileNotKept(lost.name), { tone: 'bad' });
     for (const control of this.uploads.values()) control.abort();
     for (const file of this.state.draft.files) {
       if (file.preview !== file.stored?.preview) freeAddress(file.preview);
@@ -586,12 +589,14 @@ export class ComposerStore {
   async saveAsDraft(): Promise<boolean> {
     const { manager } = this;
     if (this.state.sending || !manager.can.drafts) return false;
+    // Only a file that has arrived is in a draft. Saving over one that has not would drop it without a word.
+    const { files } = this.state.draft;
+    const failed = files.find((file) => file.state === 'failed');
+    const waiting = files.some((file) => file.state === 'uploading') ? manager.strings.problem.uploading : failed ? manager.strings.fileNotSaved(failed.name) : null;
+    if (waiting) return manager.say(waiting, { tone: 'bad' }), false;
     const input = savedOfDraft(this.state.draft);
-    // A file still on its way is not in the draft yet, and a host refuses a draft that holds nothing.
-    if (input.text.trim() === '' && input.title.trim() === '' && input.link.trim() === '' && input.files.length === 0) {
-      const busy = this.state.draft.files.some((file) => file.state === 'uploading');
-      return manager.say(busy ? manager.strings.problem.uploading : manager.strings.nothingToSave, { tone: 'bad' }), false;
-    }
+    // A host refuses a draft that holds nothing.
+    if (input.text.trim() === '' && input.title.trim() === '' && input.link.trim() === '' && input.files.length === 0) return manager.say(manager.strings.nothingToSave, { tone: 'bad' }), false;
     this.patch({ sending: true });
     const saved = await manager.saveDraft(input);
     if (!saved) return this.patch({ sending: false }), false;

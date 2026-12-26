@@ -5,7 +5,7 @@ import type { ComposerDraft } from '../logic/draft';
 import type { ComposerOutcome } from '../state/composer';
 import type { ComposeRequest } from './compose-request';
 import { Composer } from './Composer';
-import { useManagerState } from './context';
+import { useManager, useManagerState } from './context';
 import { cx } from './kit';
 import { SocialProvider, type SocialProviderProps } from './SocialProvider';
 
@@ -22,16 +22,18 @@ export interface OpenComposerOptions extends Omit<SocialProviderProps, 'children
 
 /** Waits for the last message to go, then says so. With nothing said it is at once. */
 function LastWord({ onGone }: { onGone: () => void }): null {
+  const { store } = useManager();
   const said = useManagerState((state) => state.toast !== null);
   useEffect(() => {
     if (said) return;
     // React is still in its commit here, and a root cannot be unmounted from inside one.
+    // The form may speak once more as it is let go, so the message is looked for again then.
     let wanted = true;
-    queueMicrotask(() => wanted && onGone());
+    queueMicrotask(() => wanted && store.getState().toast === null && onGone());
     return () => {
       wanted = false;
     };
-  }, [said, onGone]);
+  }, [said, onGone, store]);
   return null;
 }
 
